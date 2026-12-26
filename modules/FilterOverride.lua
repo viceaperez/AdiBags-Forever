@@ -24,6 +24,8 @@ local L = addon.L
 
 --<GLOBALS
 local _G = _G
+local ACCEPT = _G.ACCEPT
+local CANCEL = _G.CANCEL
 local CLOSE = _G.CLOSE
 local ClearCursor = _G.ClearCursor
 local CreateFrame = _G.CreateFrame
@@ -31,6 +33,8 @@ local GetCursorInfo = _G.GetCursorInfo
 local GetItemInfo = _G.C_Item.GetItemInfo
 local GetItemSubClassInfo = _G.C_Item.GetItemSubClassInfo
 local IsAltKeyDown = _G.IsAltKeyDown
+local StaticPopupDialogs = _G.StaticPopupDialogs
+local StaticPopup_Show = _G.StaticPopup_Show
 local ToggleDropDownMenu = _G.ToggleDropDownMenu
 local UIDropDownMenu_AddButton = _G.UIDropDownMenu_AddButton
 local format = _G.format
@@ -119,6 +123,8 @@ function mod:OnEnable()
 	self:RegisterEvent('CURSOR_CHANGED')
 	addon.RegisterSectionHeaderScript(self, 'OnTooltipUpdate', 'OnTooltipUpdateSectionHeader')
 	addon.RegisterSectionHeaderScript(self, 'OnClick', 'OnClickSectionHeader')
+	self:RegisterMessage('AdiBags_BagTitleDrop')
+	self:RegisterMessage('AdiBags_BagTitleTooltip')
 	self:CURSOR_CHANGED()
 end
 
@@ -297,7 +303,7 @@ function mod:GetOptions()
 				categories[category] = categoryGroup
 				options[category] = categoryGroup
 			end
-			local key = gsub(section, "%W", "")
+			local key = section
 			local sectionGroup = categoryGroup.args[key]
 			if not sectionGroup then
 				sectionGroup = tremove(sectionHeap)
@@ -496,6 +502,75 @@ function mod:OnClickSectionHeader(_, header, button)
 		end
 	elseif header.section:GetKey() ~= JUNK_KEY and button == "RightButton" and IsAltKeyDown() then
 		self:OpenOptions()
+	end
+end
+
+--------------------------------------------------------------------------------
+-- New subcategory: drop an item on the title of the window
+--------------------------------------------------------------------------------
+
+-- The category the bags show the item under
+local function GetCategory(itemId)
+	for _, bag in addon:IterateBags() do
+		local container = bag:HasFrame() and bag:GetFrame()
+		for _, content in pairs(container and container.content or {}) do
+			for _, slotData in ipairs(content) do
+				if slotData.itemId == itemId then
+					return addon:GetItemCategory(slotData)
+				end
+			end
+		end
+	end
+	return (select(6, GetItemInfo(itemId)))
+end
+
+-- Section keys are "category#name", and "|" starts the game's color codes
+local function CleanName(text)
+	return strtrim((gsub(text or "", "[#|]", "")))
+end
+
+local function CreateSubcategory(dialog, item)
+	local name = CleanName(dialog:GetEditBox():GetText())
+	if name == "" then
+		return true -- keep the dialog open
+	end
+	mod:AssignItems(name, item.category, item.id)
+	mod:UpdateOptions()
+end
+
+StaticPopupDialogs["ADIBAGS_NEW_SUBCATEGORY"] = {
+	text = L["New subcategory of %s for %s:"],
+	button1 = ACCEPT,
+	button2 = CANCEL,
+	hasEditBox = 1,
+	maxLetters = 32,
+	OnAccept = CreateSubcategory,
+	EditBoxOnEnterPressed = function(editBox, item)
+		local dialog = editBox:GetParent()
+		if not CreateSubcategory(dialog, item) then
+			dialog:Hide()
+		end
+	end,
+	EditBoxOnEscapePressed = function(editBox) editBox:GetParent():Hide() end,
+	hideOnEscape = 1,
+	timeout = 0,
+	whileDead = 1,
+}
+
+function mod:AdiBags_BagTitleDrop(_, itemId, link)
+	local category = GetCategory(itemId)
+	if not category then
+		addon:ReportBlocked(L["Creating a subcategory"], L["the game has not loaded the item yet"])
+	elseif StaticPopup_Show("ADIBAGS_NEW_SUBCATEGORY", category, link, { id = itemId, category = category }) then
+		ClearCursor()
+	else
+		addon:ReportBlocked(L["Creating a subcategory"], L["the game did not open the window for the name"])
+	end
+end
+
+function mod:AdiBags_BagTitleTooltip(_, tooltip)
+	if GetCursorInfo() == "item" then
+		tooltip:AddLine(L["Drop your item here to create a new subcategory for it."])
 	end
 end
 

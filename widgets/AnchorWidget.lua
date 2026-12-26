@@ -25,6 +25,7 @@ local L = addon.L
 --<GLOBALS
 local _G = _G
 local CreateFrame = _G.CreateFrame
+local GetCursorInfo = _G.GetCursorInfo
 local UIParent = _G.UIParent
 --GLOBALS>
 
@@ -167,9 +168,10 @@ local bagAnchorClass, bagAnchorProto, bagAnchorParentProto = addon:NewClass("Bag
 function bagAnchorProto:OnCreate(parent, name, label)
 	bagAnchorParentProto.OnCreate(self, parent, name, label, parent)
 
-	self:RegisterForClicks("RightButtonUp")
+	self:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 	self:SetScript('OnShow', self.UpdateOperatingMode)
 	self:SetScript('OnClick', self.OnClick)
+	self:SetScript('OnReceiveDrag', self.OnReceiveDrag)
 	addon.SetupTooltip(self, self.OnTooltipUpdate, "ANCHOR_TOPRIGHT", 0, 8)
 
 	self:RegisterMessage('AdiBags_ConfigChanged')
@@ -196,8 +198,18 @@ function bagAnchorProto:AdiBags_ConfigChanged(_, name)
 	end
 end
 
+-- An item dropped on the title is for the modules to handle
+function bagAnchorProto:OnReceiveDrag()
+	local kind, itemId, link = GetCursorInfo()
+	if kind == "item" then
+		self:SendMessage('AdiBags_BagTitleDrop', itemId, link)
+	end
+end
+
 function bagAnchorProto:OnClick(mouseButton)
-	if mouseButton == "RightButton" then
+	if mouseButton == "LeftButton" then
+		self:OnReceiveDrag()
+	elseif mouseButton == "RightButton" then
 		if IsAltKeyDown() then
 			if addon.db.profile.positionMode == "anchored" then
 				addon.db.profile.positionMode = "manual"
@@ -220,6 +232,7 @@ function bagAnchorProto:OnTooltipUpdate(tooltip)
 		tooltip:AddLine(L['Right-click to (un)lock the bag anchor.'])
 		tooltip:AddLine(L['Alt-right-click to switch to manual placement.'])
 	end
+	self:SendMessage('AdiBags_BagTitleTooltip', tooltip)
 end
 
 function addon:CreateBagAnchorWidget(...) return bagAnchorClass:Create(...) end

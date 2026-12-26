@@ -17,7 +17,7 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - One window for all bags and one for the bank, sorted into sections that update by themselves.
 - Trade goods split by profession, and consumables by kind: food, drink, potions, elixirs, bandages and more.
 - Filters for equipment, gear sets, consumables, trade goods, quest items, ammunition, junk and new items. Each can be switched off or given another priority.
-- Your own sections: put any item where you want it.
+- Your own sections: drop an item on a section title to keep it there, or on the window title to create a new subcategory for it.
 - Bank tabs: all character bank tabs in one window, with their bag sockets and a button to buy the next tab.
 - Right-click works as in Blizzard's bags: use, sell, or move to and from the bank.
 - Free slots stacked into one button, search, money, item levels, and highlighting of new items.

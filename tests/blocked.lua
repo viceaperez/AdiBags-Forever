@@ -54,6 +54,13 @@ works("gear change")
 fire("EQUIPMENT_SWAP_PENDING") fire("EQUIPMENT_SWAP_FINISHED", true, 1) wait(11)
 check("a gear change that ends is not reported", #chat, 0)
 
+-- The name window does not open: the item stays on the cursor
+C_Container.PickupContainerItem(0, 1) fire("CURSOR_CHANGED")
+drag(frame.Anchor)
+check("item kept on the cursor", GetCursorInfo(), "item")
+reported("no window", "Creating a subcategory", "the game did not open the window for the name")
+ClearCursor() fire("CURSOR_CHANGED")
+
 -- Emptying a bag
 frame.BagSlotPanel:Show() wait()
 local bagButton

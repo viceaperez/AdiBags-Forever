@@ -156,3 +156,14 @@ function addon:Filter(slotData, defaultSection, defaultCategory)
 	end
 	return defaultSection, defaultCategory
 end
+
+-- The category an item belongs to, also while it is shown under Recent Items.
+function addon:GetItemCategory(slotData)
+	for _, filter in ipairs(GetActiveFilters()) do
+		local sectionName, category = safecall(filter.Filter, filter, slotData)
+		if sectionName and sectionName ~= "" and sectionName ~= L["Recent Items"] then
+			return category or sectionName
+		end
+	end
+	return slotData.class
+end

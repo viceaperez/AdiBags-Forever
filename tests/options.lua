@@ -15,6 +15,7 @@ LoadConfig()
 noErrors("load")
 check("/adb", SLASH_ACECONSOLE_ADB1, "/adb")
 check("/adb does what /adibags does", SlashCmdList.ACECONSOLE_ADB ~= nil and SlashCmdList.ACECONSOLE_ADB == SlashCmdList.ACECONSOLE_ADIBAGS, true)
+ns:GetModule("FilterOverride").db.profile.overrides[2589] = "Trade Goods#***"
 local options = GetOptions()
 local ok, err = pcall(LibStub("AceConfigRegistry-3.0").ValidateOptionsTable, LibStub("AceConfigRegistry-3.0"), options, "AdiBags")
 check("options table", ok or err, true)
