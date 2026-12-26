@@ -24,7 +24,7 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - Plugins made for AdiBags that work on this version of the game keep working: the folder is still called `AdiBags`.
 
 ### Commands
-`/adibags` or `/adb` opens the options.
+`/adibags` or `/adb` opens the options. `/adb log` lists the last actions the game blocked, with the reason and the time.
 
 ### Notes
 - Remove any other copy of AdiBags first.

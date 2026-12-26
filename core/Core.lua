@@ -100,7 +100,14 @@ function addon:OnInitialize()
 	self.RegisterBucketMessage(addonName, 'AdiBags_ConfigChanged', 0.2, function(...) addon:ConfigChanged(...) end)
 	self.RegisterEvent(addonName, 'PLAYER_ENTERING_WORLD', function() if self.db.profile.enabled then self:Enable() end end)
 
+	for _, event in ipairs({ 'ADDON_ACTION_BLOCKED', 'ADDON_ACTION_FORBIDDEN' }) do
+		self.RegisterEvent(addonName, event, function(...) addon:OnActionBlocked(...) end)
+	end
+
 	local function OnChatCommand(cmd)
+		if strtrim(cmd or "") == "log" then
+			return addon:PrintBlockedLog()
+		end
 		addon:OpenOptions(strsplit(' ', cmd or ""))
 	end
 	self:RegisterChatCommand("adibags", OnChatCommand, true)
@@ -224,9 +231,14 @@ end
 
 function addon:Reconfigure()
 	self.holdYourBreath = true -- prevent tons*$% of useless updates
-	self:Disable()
-	self:Enable()
-	self.holdYourBreath = nil
+	local ok, message = pcall(function()
+		self:Disable()
+		self:Enable()
+	end)
+	self.holdYourBreath = nil -- whatever happened, or the bags would never update again
+	if not ok then
+		geterrorhandler()(message)
+	end
 	self:UpdateFilters()
 end
 

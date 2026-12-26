@@ -275,7 +275,7 @@ for event in ([[PLAYER_ENTERING_WORLD PLAYER_LEAVING_WORLD BAG_UPDATE BAG_UPDATE
 	EQUIPMENT_SWAP_PENDING EQUIPMENT_SWAP_FINISHED AUCTION_MULTISELL_START AUCTION_MULTISELL_UPDATE AUCTION_MULTISELL_FAILURE
 	BAG_UPDATE_COOLDOWN ITEM_LOCK_CHANGED QUEST_ACCEPTED BAG_NEW_ITEMS_UPDATED PLAYER_EQUIPMENT_CHANGED INVENTORY_SEARCH_UPDATE
 	UNIT_QUEST_LOG_CHANGED EQUIPMENT_SETS_CHANGED PLAYER_MONEY CURRENCY_DISPLAY_UPDATE ADDON_LOADED PLAYER_LOGOUT PLAYER_LOGIN
-	PLAYER_LEVEL_UP CURSOR_CHANGED GET_ITEM_INFO_RECEIVED]]):gmatch("%S+") do EVENTS[event] = true end
+	PLAYER_LEVEL_UP CURSOR_CHANGED GET_ITEM_INFO_RECEIVED ADDON_ACTION_BLOCKED ADDON_ACTION_FORBIDDEN]]):gmatch("%S+") do EVENTS[event] = true end
 WOW_PROJECT_MAINLINE, WOW_PROJECT_CLASSIC, WOW_PROJECT_BURNING_CRUSADE_CLASSIC, WOW_PROJECT_WRATH_CLASSIC, WOW_PROJECT_CATACLYSM_CLASSIC,
 	WOW_PROJECT_CAMELOT = 1, 2, 5, 11, 14, 18
 WOW_PROJECT_ID = WOW_PROJECT_CAMELOT
@@ -354,6 +354,7 @@ C_Container = {
 	ContainerIDToInventoryID = function(bag) return 30 + bag end, ShowContainerSellCursor = nothing, SocketContainerItem = nothing,
 	SplitContainerItem = nothing, SortBags = function() tinsert(sorted, "bags") end, SortBank = function(t) tinsert(sorted, "bank" .. t) end,
 	PickupContainerItem = function(bag, slot)
+		if pickupBlocked and pickupBlocked(bag, slot) then return fire("ADDON_ACTION_BLOCKED", "AdiBags", "PickupContainerItem()") end
 		local there = at(bag, slot)
 		if cursor and there and there.id == cursor.item.id then there.count = there.count + cursor.item.count BAGS[cursor.bag][cursor.slot], cursor = nil, nil
 		elseif cursor then
@@ -371,6 +372,7 @@ end
 for k, fn in pairs(C_Container) do C_Container[k] = native(fn) end
 C_Container.UseContainerItem = useItem
 CursorHasItem = native(function() return cursor ~= nil end)
+DEFAULT_CHAT_FRAME = { AddMessage = nothing }
 ClearCursor = native(function() cursor = nil end)
 GetCursorInfo = native(function() if cursor then return "item", cursor.item.id, link(cursor.item.id) end end)
 closedBank = 0

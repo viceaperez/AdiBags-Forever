@@ -503,12 +503,14 @@ function containerProto:OnHide()
 	end
 	containerParentProto.OnHide(self)
 	PlaySound(self.isBank and SOUNDKIT.IG_MAINMENU_CLOSE or SOUNDKIT.IG_BACKPACK_CLOSE)
+	self.pauseToken = nil
 	self:PauseUpdates()
 	self:UnregisterAllEvents()
 	self:UnregisterAllMessages()
 end
 
 function containerProto:ResumeUpdates()
+	self.pauseToken = nil
 	if not self.paused then return end
 	self.paused = false
 	self:RegisterMessage('AdiBags_BagUpdated', 'BagsUpdated')
@@ -516,7 +518,29 @@ function containerProto:ResumeUpdates()
 	self:RefreshContents()
 end
 
-function containerProto:PauseUpdates()
+-- The event that should end the pause may never come, for example when the game blocks a gear change: do not wait forever.
+local PAUSE_LIMIT = 10
+local PAUSE_ACTIONS = {
+	EQUIPMENT_SWAP_PENDING = L["Changing gear"],
+	AUCTION_MULTISELL_START = L["Posting auctions"],
+	AUCTION_MULTISELL_UPDATE = L["Posting auctions"],
+}
+
+function containerProto:LimitPause(event)
+	local token = {}
+	self.pauseToken = token
+	C_Timer.After(PAUSE_LIMIT, function()
+		if self.pauseToken == token then
+			self:ResumeUpdates()
+			addon:ReportBlocked(PAUSE_ACTIONS[event], L["the game did not say it was done"])
+		end
+	end)
+end
+
+function containerProto:PauseUpdates(event)
+	if PAUSE_ACTIONS[event] then
+		self:LimitPause(event)
+	end
 	if self.paused then return end
 	self:Debug('PauseUpdates')
 	self:UnregisterMessage('AdiBags_BagUpdated')
@@ -569,6 +593,8 @@ end
 function containerProto:AUCTION_MULTISELL_UPDATE(event, current, total)
 	if current == total then
 		self:ResumeUpdates()
+	elseif self.paused then
+		self:LimitPause(event)
 	end
 end
 

@@ -92,7 +92,7 @@ do
 	local otherBags = {}
 	local locked = {}
 	local timeout = 0
-	local currentBag, currentSlot, numSlots
+	local currentBag, currentSlot, numSlots, refused
 
 	function swapFrame:Done()
 		self:UnregisterAllEvents()
@@ -100,6 +100,11 @@ do
 		currentBag = nil
 		wipe(locked)
 		addon:SetGlobalLock(false)
+	end
+
+	function swapFrame:Stop(reason)
+		self:Done()
+		addon:ReportBlocked(L["Emptying the bag"], reason)
 	end
 
 	local function FindSlotForItem(bags, itemId, itemCount)
@@ -153,13 +158,19 @@ do
 								return
 							end
 						end
-						break
+						ClearCursor()
+						return self:Stop(destBag and L["the game did not move an item"] or L["there is no room for an item"])
 					end
+					refused = true
 				end
 			end
 		end
 		ClearCursor()
-		self:Done()
+		if refused then
+			self:Stop(L["the game did not move an item"])
+		else
+			self:Done()
+		end
 	end
 
 	function swapFrame:Process()
@@ -169,14 +180,14 @@ do
 			geterrorhandler()(msg)
 		else
 			timeout = 2
-			self:Show()
+			self:SetShown(currentBag ~= nil) -- nil once done
 		end
 	end
 
 	swapFrame:Hide()
 	swapFrame:SetScript('OnUpdate', function(self, elapsed)
 		if elapsed > timeout then
-			self:Done()
+			self:Stop(L["the game did not answer"])
 		else
 			timeout = timeout - elapsed
 		end
@@ -211,7 +222,7 @@ do
 		end
 		if #otherBags > 0 then
 			tsort(otherBags)
-			currentBag, currentSlot, numSlots = bag, 0, GetContainerNumSlots(bag)
+			currentBag, currentSlot, numSlots, refused = bag, 0, GetContainerNumSlots(bag), false
 			addon:SetGlobalLock(true)
 			if not addon.hasBankTabs then
 				swapFrame:RegisterEvent('PLAYERBANKSLOTS_CHANGED')

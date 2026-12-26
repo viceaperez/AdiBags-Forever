@@ -20,6 +20,7 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - Updating AdiBags while the game runs no longer breaks sections when the update adds a file.
 - Consumables have a section per kind: food, drink, potions, elixirs, flasks, scrolls, bandages, weapon buffs (sharpening stones, oils, poisons) and the other groups of the game. Can be turned off under Filters, Item category.
 - Section titles read "Group (Subgroup)", such as "Trade Goods (Tailoring)". A section too narrow for that shows the subgroup; its tooltip has the whole title.
+- An action the game blocks, or never finishes, no longer leaves the bags waiting. AdiBags says in chat what was blocked, why and when, and keeps the last 50 in its saved variables (`/adb log` shows the last 10).
 - `/adb` is a short form of `/adibags`.
 - Combat: the sort buttons say you are in combat instead of raising a blocked action. Opening, closing, updating and using items never wait for combat to end, and the tests check it.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).

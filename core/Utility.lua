@@ -396,10 +396,60 @@ end
 --------------------------------------------------------------------------------
 
 -- The game sorts bags only out of combat; nothing else here has to wait for it.
-function addon:RefuseInCombat()
+function addon:RefuseInCombat(action)
 	if InCombatLockdown() then
 		UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.1, 0.1)
+		self:ReportBlocked(action, L["the game does not allow it in combat"])
 		return true
+	end
+end
+
+-- Actions that did not go through: said in chat and kept in the saved variables, with the reason and the time.
+local BLOCKED_LOG_SIZE = 50
+local BLOCKED_REPEAT = 10 -- seconds in which the same report is counted instead of said again
+
+function addon:ReportBlocked(action, reason)
+	local log = self.db.global.blockedActions
+	if not log then
+		log = {}
+		self.db.global.blockedActions = log
+	end
+	local last, now = log[#log], time()
+	if last and last.action == action and last.reason == reason and now - last.time < BLOCKED_REPEAT then
+		last.count = last.count + 1
+		return
+	end
+	local entry = { time = now, action = action, reason = reason, count = 1, combat = InCombatLockdown() or nil }
+	tinsert(log, entry)
+	if #log > BLOCKED_LOG_SIZE then
+		tremove(log, 1)
+	end
+	self:Print(self:FormatBlocked(entry))
+end
+
+function addon:FormatBlocked(entry)
+	local text = format(L["%s: %s was blocked: %s."], date("%Y-%m-%d %H:%M:%S", entry.time), entry.action, entry.reason)
+	if entry.combat then
+		text = text .. " " .. L["You were in combat."]
+	end
+	return entry.count > 1 and format("%s (x%d)", text, entry.count) or text
+end
+
+function addon:PrintBlockedLog()
+	local log = self.db.global.blockedActions or {}
+	if #log == 0 then
+		return self:Print(L["No blocked actions."])
+	end
+	for i = max(1, #log - 9), #log do
+		self:Print(self:FormatBlocked(log[i]))
+	end
+end
+
+-- The game fires these instead of raising an error; the code that made the call goes on.
+function addon:OnActionBlocked(_, culprit, action)
+	if culprit == addonName or culprit == addonName .. "_Config" then
+		self:ReportBlocked(tostring(action), InCombatLockdown() and L["the game does not allow it in combat"]
+			or L["the game does not allow addons to do it"])
 	end
 end
 

@@ -225,7 +225,7 @@ do
 	end
 
 	function backpack:Sort()
-		if addon:RefuseInCombat() then return end
+		if addon:RefuseInCombat(L["Sorting"]) then return end
 		PlaySound(SOUNDKIT.UI_BAG_SORTING_01)
 		SortBags()
 		C_Timer.After(1, function() addon:OpenBackpack() end)
@@ -291,7 +291,7 @@ do
 	end
 
 	function bank:Sort(isReagentBank)
-		if addon:RefuseInCombat() then return end
+		if addon:RefuseInCombat(L["Sorting"]) then return end
 		PlaySound(SOUNDKIT.UI_BAG_SORTING_01)
 		if isReagentBank and SortReagentBankBags then
 			SortReagentBankBags()
