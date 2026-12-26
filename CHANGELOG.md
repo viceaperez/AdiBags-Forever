@@ -22,6 +22,7 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - Section titles read "Group (Subgroup)", such as "Trade Goods (Tailoring)". A section too narrow for that shows the subgroup; its tooltip has the whole title.
 - Drop an item on the title of the window ("Backpack" or "Bank") to create a new subcategory of the item's category: type a name and the item moves there for good.
 - An action the game blocks, or never finishes, no longer leaves the bags waiting. AdiBags says in chat what was blocked, why and when, and keeps the last 50 in its saved variables (`/adb log` shows the last 10).
+- Tooltip information: with TipBroker installed, its lines are drawn by LibTipBroker, so they follow the order and style set there. Nothing changes without it.
 - `/adb` is a short form of `/adibags`.
 - Combat: the sort buttons say you are in combat instead of raising a blocked action. Opening, closing, updating and using items never wait for combat to end, and the tests check it.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).

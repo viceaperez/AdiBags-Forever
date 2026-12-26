@@ -26,6 +26,7 @@ local L = addon.L
 local _G = _G
 local format = _G.format
 local GameTooltip = _G.GameTooltip
+local LibStub = _G.LibStub
 local IsAltKeyDown = _G.IsAltKeyDown
 local IsControlKeyDown = _G.IsControlKeyDown
 local IsModifierKeyDown = _G.IsModifierKeyDown
@@ -36,6 +37,7 @@ local setmetatable = _G.setmetatable
 local tconcat = _G.table.concat
 local tinsert = _G.tinsert
 local tsort = _G.table.sort
+local unpack = _G.unpack
 local wipe = _G.wipe
 --GLOBALS>
 
@@ -52,22 +54,38 @@ function mod:OnInitialize()
 end
 
 function mod:OnEnable()
-	if not self.hooked then
-		if TooltipDataProcessor then
-			TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(frame, ...)
-				if frame == GameTooltip and self:IsEnabled() then
-					return self:OnTooltipSetItem(frame, ...)
-				end
-			end)
-		else
-			GameTooltip:HookScript('OnTooltipSetItem', function(...)
-				if self:IsEnabled() then
-					return self:OnTooltipSetItem(...)
-				end
-			end)
-		end
+	if self.hooked then return end
+	self.hooked = true
 
-		self.hooked = true
+	-- With LibTipBroker (TipBroker installed) the library draws the lines, in the player's order and style.
+	local TipBroker = TooltipDataProcessor and LibStub('LibTipBroker-1.0', true)
+	if TipBroker then
+		TipBroker:RegisterProvider({
+			id = addonName,
+			types = { 'item' },
+			lines = {
+				{ key = 'item', label = L["Item information"] },
+				{ key = 'container', label = L["Container information"] },
+				{ key = 'filter', label = L["Filtering information"] },
+			},
+			describe = function(out, _, tooltip)
+				if tooltip == GameTooltip and self:IsEnabled() then
+					self:Describe(out, tooltip)
+				end
+			end,
+		})
+	elseif TooltipDataProcessor then
+		TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip)
+			if tooltip == GameTooltip and self:IsEnabled() then
+				self:OnTooltipSetItem(tooltip)
+			end
+		end)
+	else
+		GameTooltip:HookScript('OnTooltipSetItem', function(tooltip)
+			if self:IsEnabled() then
+				self:OnTooltipSetItem(tooltip)
+			end
+		end)
 	end
 end
 
@@ -116,8 +134,28 @@ end
 local t = {}
 local GetBagSlotFromId = addon.GetBagSlotFromId
 
-function mod:OnTooltipSetItem(tt)
-	local button = tt:GetOwner()
+-- Options of the lines: the same tables every time
+local ITEM, ITEM_TITLE = { key = 'item' }, { key = 'item', color = { 1, 1, 1 } }
+local CONTAINER, CONTAINER_TITLE = { key = 'container' }, { key = 'container', color = { 1, 1, 1 } }
+local FILTER, FILTER_TITLE = { key = 'filter' }, { key = 'filter', color = { 1, 1, 1 } }
+
+-- Without LibTipBroker: draws what Describe says straight onto the game's tooltip.
+local direct = {}
+function direct:Blank() GameTooltip:AddLine(" ") end
+function direct:Line(text, opts) GameTooltip:AddLine(text, unpack(opts.color)) end
+function direct:Double(left, right) GameTooltip:AddDoubleLine(left, right) end
+
+function mod:OnTooltipSetItem(tooltip)
+	local numLines = tooltip:NumLines()
+	self:Describe(direct, tooltip)
+	if tooltip:NumLines() > numLines then
+		tooltip:Show()
+	end
+end
+
+-- Says which lines the tooltip gets, through out:Blank, out:Line and out:Double
+function mod:Describe(out, tooltip)
+	local button = tooltip:GetOwner()
 	if not button then return end
 	local bag, slot, container = button.bag, button.slot, button.container
 	if not (bag and slot and container) then return end
@@ -129,19 +167,17 @@ function mod:OnTooltipSetItem(tt)
 		button = stack
 	end
 
-	local numLines = tt:NumLines()
-
 	if slotData.link and TestModifier("item") then
-		tt:AddLine(" ")
-		tt:AddLine(L["Item information"], 1, 1, 1)
-		tt:AddDoubleLine(L["Maximum stack size"], slotData.maxStack)
-		tt:AddDoubleLine(L["AH category"], slotData.class)
-		tt:AddDoubleLine(L["AH subcategory"], slotData.subclass)
+		out:Blank()
+		out:Line(L["Item information"], ITEM_TITLE)
+		out:Double(L["Maximum stack size"], slotData.maxStack, ITEM)
+		out:Double(L["AH category"], slotData.class, ITEM)
+		out:Double(L["AH subcategory"], slotData.subclass, ITEM)
 	end
 
 	if TestModifier("container") then
-		tt:AddLine(" ")
-		tt:AddLine(L["Container information"], 1, 1, 1)
+		out:Blank()
+		out:Line(L["Container information"], CONTAINER_TITLE)
 		local vBag, vSlot = bag, slot
 		if stack then
 			wipe(t)
@@ -150,26 +186,22 @@ function mod:OnTooltipSetItem(tt)
 			end
 			if #t > 1 then
 				tsort(t)
-				tt:AddDoubleLine(L["Virtual stack slots"], tconcat(t, ", "))
+				out:Double(L["Virtual stack slots"], tconcat(t, ", "), CONTAINER)
 				vBag, vSlot = nil, nil
 			end
 		end
 		if vBag and vSlot then
-			tt:AddDoubleLine(L["Bag number"], vBag)
-			tt:AddDoubleLine(L["Slot number"], vSlot)
+			out:Double(L["Bag number"], vBag, CONTAINER)
+			out:Double(L["Slot number"], vSlot, CONTAINER)
 		end
 	end
 
 	if TestModifier("filter") then
-		tt:AddLine(" ")
-		tt:AddLine(L["Filtering information"], 1, 1, 1)
-		tt:AddDoubleLine(L["Filter"], button.filterName or "-")
+		out:Blank()
+		out:Line(L["Filtering information"], FILTER_TITLE)
+		out:Double(L["Filter"], button.filterName or "-", FILTER)
 		local section = button:GetSection()
-		tt:AddDoubleLine(L["Section"], section.name or "-")
-		tt:AddDoubleLine(L["Category"], section.category or "-")
-	end
-
-	if tt:NumLines() > numLines then
-		tt:Show()
+		out:Double(L["Section"], section.name or "-", FILTER)
+		out:Double(L["Category"], section.category or "-", FILTER)
 	end
 end
