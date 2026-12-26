@@ -246,29 +246,23 @@ do
 	local UIHider = CreateFrame("Frame")
 	UIHider:Hide()
 
-	local function NOOP() end
-
+	-- Blizzard's bank window stays "shown" for its own code, but under a hidden parent it is never visible, so
+	-- none of its scripts run. Its fields and scripts are left alone: right-clicking a bag item reads the bank
+	-- type from this frame, and anything an addon wrote there gets the click blocked.
 	function bank:PostEnable()
 		self:RegisterMessage('AdiBags_InteractingWindowChanged')
+		self:SecureHook(BankFrame, "Hide", "Close")
 
-		self:RawHookScript(BankFrame, "OnEvent", NOOP, true)
-		self:RawHookScript(BankFrame, "OnShow", NOOP, true)
-		self:RawHookScript(BankFrame, "OnHide", NOOP, true)
-		self:RawHook(BankFrame, "GetRight", "BankFrameGetRight", true)
-		self:Hook(BankFrame, "Show", "Open", true)
-		self:Hook(BankFrame, "Hide", "Close", true)
-
+		-- Hiding a visible bank window ends the visit; the next one opens ours.
+		local atBank = BankFrame:IsVisible()
 		BankFrame:SetParent(UIHider)
 
-		if addon:GetInteractingWindow() == "BANKFRAME" then
+		if addon:GetInteractingWindow() == "BANKFRAME" and not atBank then
 			self:Open()
 		end
 	end
 
 	function bank:PostDisable()
-		if addon:GetInteractingWindow() == "BANKFRAME" then
-			self.hooks[BankFrame].Show(BankFrame)
-		end
 		BankFrame:SetParent(UIParent)
 	end
 
@@ -285,14 +279,13 @@ do
 	end
 
 	function bank:PreOpen()
-		self.hooks[BankFrame].Show(BankFrame)
 		if addon.hasReagentBank and DepositReagentBank and addon.db.profile.autoDeposit and not IsModifierKeyDown() then
 			DepositReagentBank()
 		end
 	end
 
 	function bank:PostClose()
-		self.hooks[BankFrame].Hide(BankFrame)
+		BankFrame:Hide()
 		CloseBankFrame()
 	end
 
@@ -305,10 +298,6 @@ do
 		else
 			SortBankBags()
 		end
-	end
-
-	function bank:BankFrameGetRight()
-		return 0
 	end
 
 end

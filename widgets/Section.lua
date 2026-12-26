@@ -197,7 +197,7 @@ end
 local scriptDispatcher = LibStub('CallbackHandler-1.0'):New(addon, 'RegisterSectionHeaderScript', 'UnregisterSectionHeaderScript', 'UnregisterAllSectionHeaderScripts')
 
 local DispatchOnClick = function(...) return scriptDispatcher:Fire('OnClick', ...) end
-local DispatchOnReceiveDrag = function(...) return scriptDispatcher:Fire('DispatchOnReceiveDrag', ...) end
+local DispatchOnReceiveDrag = function(...) return scriptDispatcher:Fire('OnReceiveDrag', ...) end
 
 function sectionProto:ShowHeaderTooltip(header, tooltip)
 	local self = header.section

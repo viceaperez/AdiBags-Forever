@@ -69,7 +69,7 @@ function Experiments:CreateAllExperiments()
   Experiments:CreateExperiment({
     Name = "Bag Lag Fix",
     Description = "This experiment will fix the lag when opening bags via per-item change draws instead of full redraws.",
-    Percent = 1,
+    Percent = 0, -- nobody is picked at random; the options turn it on
   })
 end
 

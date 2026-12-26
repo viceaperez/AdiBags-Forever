@@ -147,15 +147,12 @@ function addon:CloseAllBags(requesterFrame)
 	return found
 end
 
-function addon:OpenBag(id)
+function addon:OpenBag(id, ...)
 	local ourBag = hookedBags[id]
 	if ourBag then
 		return ourBag:Open()
 	else
-		local frame = self:GetContainerFrame(id, true)
-		if frame then
-			frame:Hide()
-		end
+		return self.hooks.OpenBag(id, ...)
 	end
 end
 
@@ -166,15 +163,12 @@ function addon:CloseBag(id)
 	end
 end
 
-function addon:ToggleBag(id)
+function addon:ToggleBag(id, ...)
 	local ourBag = hookedBags[id]
 	if ourBag then
 		return ourBag:Toggle()
 	else
-		local frame = self:GetContainerFrame(id, true)
-		if frame then
-			frame:Hide()
-		end
+		return self.hooks.ToggleBag(id, ...)
 	end
 end
 

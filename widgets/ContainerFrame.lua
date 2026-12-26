@@ -51,6 +51,7 @@ local NUM_BAG_SLOTS = _G.NUM_BAG_SLOTS
 local NUM_REAGENTBAG_SLOTS = _G.NUM_REAGENTBAG_SLOTS
 local NUM_TOTAL_EQUIPPED_BAG_SLOTS = _G.NUM_TOTAL_EQUIPPED_BAG_SLOTS
 local pairs = _G.pairs
+local PickupContainerItem = C_Container and _G.C_Container.PickupContainerItem or _G.PickupContainerItem
 local PlaySound = _G.PlaySound
 local select = _G.select
 local strjoin = _G.strjoin
@@ -618,8 +619,8 @@ function containerProto:OnClick(...)
 			local button = self.buttons[slotId]
 			if button then
 				local button = button:GetRealButton()
-				self:Debug('Redirecting click to', button)
-				return button:GetScript('OnClick')(button, ...)
+				self:Debug('Dropping into', button)
+				return PickupContainerItem(button.bag, button.slot)
 			end
 		end
 	end

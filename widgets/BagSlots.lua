@@ -111,7 +111,7 @@ do
 			local scoreBonus = band(select(2, GetContainerNumFreeSlots(bag)) or 0, itemFamily) ~= 0 and maxStack or 0
 			for slot = 1, GetContainerNumSlots(bag) do
 				local texture, slotCount, locked = addon:GetContainerItemTextureCountLocked(bag, slot)
-				if not locked and (not texture or GetContainerItemID(bag, slot) == GetContainerItemID(bag, slot)) then
+				if not locked and (not texture or GetContainerItemID(bag, slot) == itemId) then
 					slotCount = slotCount or 0
 					if slotCount + itemCount <= maxStack then
 						local slotScore = slotCount + scoreBonus
@@ -660,26 +660,12 @@ function addon:CreateBagSlotPanel(container, name, bags, isBank)
 				x = x + ITEM_SIZE + ITEM_SPACING
 				tinsert(self.buttons, button)
 			end
-		elseif bag ~= BACKPACK_CONTAINER and bag ~= BANK_CONTAINER and bag ~= REAGENTBANK_CONTAINER and bag ~= bag ~= REAGENTBAG_CONTAINER then
+		elseif bag ~= BACKPACK_CONTAINER and bag ~= BANK_CONTAINER and bag ~= REAGENTBANK_CONTAINER then
 			local button = buttonClass:Create(bag)
 			button:SetParent(self)
 			button:SetPoint("TOPLEFT", x, -TOP_PADDING)
 			button:Show()
 			x = x + ITEM_SIZE + ITEM_SPACING
-			tinsert(self.buttons, button)
-		elseif bag == REAGENTBAG_CONTAINER then
-			local titleReagent = self:CreateFontString(nil, "OVERLAY")
-			self.TitleReagent = titleReagent
-			titleReagent:SetFontObject(addon.font.bank.bagFont)
-			titleReagent:SetText(L["Reagent"])
-			titleReagent:SetJustifyH("RIGHT")
-			titleReagent:SetPoint("TOPRIGHT", -BAG_INSET, -BAG_INSET)
-
-			local button = buttonClass:Create(bag)
-			button:SetParent(self)
-			button:SetPoint("TOPLEFT", x + ITEM_SIZE, -TOP_PADDING)
-			button:Show()
-			x = x + ITEM_SIZE + ITEM_SPACING + ITEM_SIZE
 			tinsert(self.buttons, button)
 		end
 	end

@@ -346,7 +346,7 @@ end
 -- Event handlers
 --------------------------------------------------------------------------------
 
-local updatedBags = {}
+local updatedBags, bagUpdatePending = {}, false
 local updatedBank = { [BANK_CONTAINER] = true }
 if addon.hasBankTabs then
 	-- Bank tab clients (WoW: Forever) have no generic bank container; -1 is the keyring there.
@@ -362,15 +362,19 @@ end
 
 function addon:BAG_UPDATE(event, bag)
 	updatedBags[bag] = true
-	if addon.isRetail or addon.isWrath or addon.isCata then
-		self:SendMessage('AdiBags_BagUpdated', updatedBags)
-		wipe(updatedBags)
+	-- BAG_UPDATE_DELAYED closes a batch of updates. If it never comes, the next frame does.
+	if not bagUpdatePending then
+		bagUpdatePending = true
+		C_Timer.After(0, function() self:BAG_UPDATE_DELAYED() end)
 	end
 end
 
-function addon:BAG_UPDATE_DELAYED(event)
-	self:SendMessage('AdiBags_BagUpdated', updatedBags)
-	wipe(updatedBags)
+function addon:BAG_UPDATE_DELAYED()
+	bagUpdatePending = false
+	if next(updatedBags) then
+		self:SendMessage('AdiBags_BagUpdated', updatedBags)
+		wipe(updatedBags)
+	end
 end
 
 function addon:BankUpdated(slots)
