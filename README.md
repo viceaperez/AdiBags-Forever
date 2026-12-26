@@ -35,7 +35,7 @@ Changes are dated in [CHANGELOG.md](CHANGELOG.md). Modification notice: this rep
 
 The folder is named `AdiBags` on purpose: existing AdiBags plugins that declare `## Dependencies: AdiBags` keep working.
 
-Configuration: `/adibags`, the Blizzard options panel, or right-click on an empty spot in the bag window (if enabled).
+Configuration: `/adibags` or `/adb`, the Blizzard options panel, or right-click on an empty spot in the bag window (if enabled).
 
 ## Known limitations
 

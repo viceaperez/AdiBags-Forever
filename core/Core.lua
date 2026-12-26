@@ -100,9 +100,11 @@ function addon:OnInitialize()
 	self.RegisterBucketMessage(addonName, 'AdiBags_ConfigChanged', 0.2, function(...) addon:ConfigChanged(...) end)
 	self.RegisterEvent(addonName, 'PLAYER_ENTERING_WORLD', function() if self.db.profile.enabled then self:Enable() end end)
 
-	self:RegisterChatCommand("adibags", function(cmd)
+	local function OnChatCommand(cmd)
 		addon:OpenOptions(strsplit(' ', cmd or ""))
-	end, true)
+	end
+	self:RegisterChatCommand("adibags", OnChatCommand, true)
+	self:RegisterChatCommand("adb", OnChatCommand, true)
 
 	if addon.isRetail then
 		-- Disable the reagent bag tutorial (the constant may not exist on every client)

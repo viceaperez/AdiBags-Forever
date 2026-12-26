@@ -395,6 +395,14 @@ end
 -- Item and container family
 --------------------------------------------------------------------------------
 
+-- The game sorts bags only out of combat; nothing else here has to wait for it.
+function addon:RefuseInCombat()
+	if InCombatLockdown() then
+		UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.1, 0.1)
+		return true
+	end
+end
+
 function addon.GetItemFamily(item)
 	if (type(item) == "string" and (strmatch(item, "battlepet:") or strmatch(item, "keystone:"))) or select(9, GetItemInfo(item)) == "INVTYPE_BAG" then
 		return 0
