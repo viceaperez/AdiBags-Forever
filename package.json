@@ -1,0 +1,8 @@
+{
+  "name": "adibags-forever",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "test": "node tests/run.js"
+  }
+}
