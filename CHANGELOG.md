@@ -4,7 +4,20 @@ All changes made by the AdiBags Forever port, relative to upstream AdiBags
 (<https://github.com/AdiAddons/AdiBags>, commit `10808e8`, v1.10.29).
 Dates are in ISO format.
 
-## Unreleased
+## v1.0 (unreleased)
+
+Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries under "The port").
+
+- Bank: AdiBags no longer replaces the methods of Blizzard's bank window. They ran as addon code inside Blizzard's window manager, which can get later windows or clicks blocked.
+- Emptying a bag (right-click its icon) no longer swaps its items for different ones in the other bags.
+- Bags redraw once per batch of changes instead of once per changed bag.
+- Bags AdiBags does not show, like the keyring, open and close with the game's own function.
+- An item dropped on an empty part of the window goes straight to a free slot, without running Blizzard's click code as an addon.
+- Dropping an item on a section title reaches the modules that handle it.
+- The "Bag Lag Fix" experiment is no longer switched on at random for 1% of players. It is still in the options.
+- Tests that run the addon on Blizzard's own bag and bank code (`npm test`).
+
+## The port
 
 ### 2026-12-02
 

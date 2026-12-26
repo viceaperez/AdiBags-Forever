@@ -1,0 +1,34 @@
+# AdiBags Forever
+
+**Summary (short description, max ~150 chars):**
+One window for all your bags, sorted into sections by category. The classic AdiBags, ported to and maintained for WoW: Forever.
+
+**Categories:** Bags & Inventory (main)
+
+**Logo:** `docs/logo.png` (400×400, made from `docs/logo.svg`)
+
+---
+
+## AdiBags Forever
+
+Your backpack and bags in **one window**, with the items sorted into sections: consumables, trade goods, quest items, weapons, junk and more. This is Adirelle's **AdiBags**, ported to **WoW: Forever** and maintained here.
+
+### Features
+- One window for all bags and one for the bank, sorted into sections that update by themselves.
+- Filters for equipment, gear sets, consumables, trade goods, quest items, ammunition, junk and new items. Each can be switched off or given another priority.
+- Your own sections: put any item where you want it.
+- Bank tabs: all character bank tabs in one window, with their bag sockets and a button to buy the next tab.
+- Right-click works as in Blizzard's bags: use, sell, or move to and from the bank.
+- Free slots stacked into one button, search, money, item levels, and highlighting of new items.
+- Plugins made for AdiBags that work on this version of the game keep working: the folder is still called `AdiBags`.
+
+### Commands
+`/adibags` opens the options.
+
+### Notes
+- Remove any other copy of AdiBags first.
+- The keyring button opens Blizzard's own keyring window. Keys are not shown in the AdiBags window yet.
+- This is not an official AdiBags release. Please report problems here, not to the original project.
+
+### Credits
+AdiBags was made by **Adirelle** and its contributors. The port to WoW: Forever was started by **DocCr0c**. Free software under the GNU GPL v3 or later.

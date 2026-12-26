@@ -26,6 +26,8 @@ move-folders:
 
 ignore:
   - tests
+  - docs
+  - package.json
   - deploy
   - install-deps.sh
   - Annotations.lua

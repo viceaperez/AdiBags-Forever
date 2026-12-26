@@ -1,33 +1,30 @@
-name: Package and release
+# Push a tag like v1.0 (release) or v1.0-beta1 (beta) to test, package and publish.
+# Without the CF_API_TOKEN secret and an X-Curse-Project-ID in the .toc, only the GitHub release is made.
+name: Release
 
-# Runs only when a tag is pushed (for example "1.0.0"). Nothing is uploaded
-# for ordinary pushes or pull requests.
 on:
   push:
     tags:
-      - '**'
+      - "v*"
 
 jobs:
   release:
     runs-on: ubuntu-latest
-
-    env:
-      # Always provided by GitHub; used to create the GitHub release with the zip file.
-      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-      # CurseForge API token (repository secret). Without it, nothing is uploaded to CurseForge.
-      CF_API_KEY: ${{ secrets.CF_API_KEY }}
-
     permissions:
-      contents: write
-
+      contents: write # create the GitHub release
     steps:
-      - name: Clone project
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0  # full history for the packager's version and changelog
+          fetch-depth: 0 # the packager reads the version from history
 
-      - name: Package and release
-        uses: BigWigsMods/packager@v2
+      - uses: actions/setup-node@v7
         with:
-          # CurseForge project ID from the repository variable CF_PROJECT_ID.
-          args: ${{ vars.CF_PROJECT_ID && format('-p {0}', vars.CF_PROJECT_ID) || '' }}
+          node-version: 22
+
+      - run: npm test
+
+      - name: Package and publish
+        uses: BigWigsMods/packager@v2
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
