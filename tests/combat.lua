@@ -29,7 +29,7 @@ debug.setstacktaint(nil)
 put(0, 5, 1482) BAGS[0][2] = nil
 fire("BAG_UPDATE", 0) fire("BAG_UPDATE_DELAYED") step("loot and drink")
 check("loot shown", ItemButton(ns, "Backpack", 0, 5):IsVisible(), true) -- in Recent Items, until the bags open again
-check("potion gone", Sections(ns, "Backpack").Consumable, nil)
+check("potion gone", Sections(ns, "Backpack").Potion, nil)
 check("use the loot", useBagItem(ns, "Backpack", 0, 5), "bag 0 slot 5 bank 0")
 fire("BAG_UPDATE_COOLDOWN") fire("PLAYER_EQUIPMENT_CHANGED", 16, false) fire("ITEM_LOCK_CHANGED", 0, 5) step("events")
 

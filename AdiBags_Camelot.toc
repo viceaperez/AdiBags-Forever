@@ -91,7 +91,7 @@ modules\BankSwitcher.lua
 modules\ChangeHighlight.lua
 modules\Masque.lua
 
-core\ProfessionData.lua
+core\ItemData.lua
 core\ItemDatabase.lua
 core\DefaultFilters.lua
 

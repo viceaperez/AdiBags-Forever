@@ -12,7 +12,7 @@ noErrors("open the bags")
 local backpack = ns:GetModule("Backpack")
 check("backpack open", backpack:IsOpen(), true)
 local sections = Sections(ns, "Backpack")
-for name, items in pairs({ ["Free space"] = "(empty) x15", Consumable = "Minor Healing Potion x3", Junk = "Broken Fang x2", Quest = "Iron Pike x4",
+for name, items in pairs({ ["Free space"] = "(empty) x15", Potion = "Minor Healing Potion x3", Junk = "Broken Fang x2", Quest = "Iron Pike x4",
 	Miscellaneous = "Hearthstone x1", Tailoring = "Linen Cloth x20, Linen Cloth x7", Weapon = "Shadowfang x1" }) do
 	check("section " .. name, sections[name], items)
 	sections[name] = nil

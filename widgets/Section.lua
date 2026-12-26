@@ -137,7 +137,7 @@ function sectionProto:OnAcquire(container, name, category)
 	self.container = container
 	self:RegisterMessage('AdiBags_OrderChanged', 'FullLayout')
 	self.Header:SetNormalFontObject(addon.fonts[string.lower(container.name)].sectionFont)
-	self.Header:SetText(self.name)
+	self:UpdateTitle()
 	self:UpdateHeaderScripts()
 end
 
@@ -152,6 +152,24 @@ function sectionProto:OnRelease()
 	self.height = 0
 end
 
+-- "Group (Subgroup)", such as "Trade Goods (Tailoring)"
+function sectionProto:GetTitle()
+	-- The category of the Recent Items section is the bag's name
+	if self.category == self.name or self.category == self.container.name then
+		return self.name
+	end
+	return format("%s (%s)", self.category, self.name)
+end
+
+-- A section of few items is narrow: when the whole title does not fit, show the subgroup alone. The tooltip has it all.
+function sectionProto:UpdateTitle()
+	local header, title = self.Header, self:GetTitle()
+	header:SetText(title)
+	if title ~= self.name and header:GetFontString():GetUnboundedStringWidth() > self:GetWidth() + SECTION_SPACING - ITEM_SPACING then
+		header:SetText(self.name)
+	end
+end
+
 function sectionProto:UpdateFont()
 	local font
 	if self.container.isReagentBank then
@@ -163,6 +181,7 @@ function sectionProto:UpdateFont()
 		self.Header:SetNormalFontObject(font)
 		font:ApplySettings()
 	end
+	self:UpdateTitle()
 end
 
 function sectionProto:GetOrder()
@@ -202,11 +221,7 @@ local DispatchOnReceiveDrag = function(...) return scriptDispatcher:Fire('OnRece
 function sectionProto:ShowHeaderTooltip(header, tooltip)
 	local self = header.section
 	tooltip:SetPoint("BOTTOMRIGHT", self.container, "TOPRIGHT", 0, 4)
-	if self.category ~= self.name then
-		tooltip:AddDoubleLine(self.name, "("..self.category..")", 1, 1, 1)
-	else
-		tooltip:AddLine(self.name, 1, 1, 1)
-	end
+	tooltip:AddLine(self:GetTitle(), 1, 1, 1)
 	scriptDispatcher:Fire('OnTooltipUpdate', header, tooltip)
 end
 
@@ -350,6 +365,7 @@ function sectionProto:SetSizeInSlots(width, height)
 			HEADER_SIZE + SLOT_OFFSET * height - ITEM_SPACING
 		)
 	end
+	if self.container then self:UpdateTitle() end
 	self:Debug('SetSizeInSlots', width, height, '=>', self:GetSize())
 	return true
 end

@@ -193,6 +193,9 @@ L["Put items belonging to one or more sets of the built-in gear manager in speci
 L["Put items in sections depending on their first-level category at the Auction House."] = true
 L["Put each trade/crafting good in a section named after the profession that crafts it, or else uses it most."] = true
 L["Split trade/crafting goods by profession"] = true
+L["Split consumables by kind"] = true
+L["Put food, drink, potions, elixirs, scrolls, bandages and other consumables in a section each."] = true
+L["Weapon buffs"] = true
 L["Put quest-related items in their own section."] = true
 L["Quest Items"] = true
 L["Section setup"] = true

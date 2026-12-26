@@ -16,6 +16,10 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - Dropping an item on a section title reaches the modules that handle it.
 - The "Bag Lag Fix" experiment is no longer switched on at random for 1% of players. It is still in the options.
 - Trade goods have a section per profession (Tailoring, Blacksmithing, Cooking...): the one that crafts the item or, when none does, the one with the most recipes for it, from the recipes in the game. Elemental goods, which most professions use, stay together. Can be turned off under Filters, Item category.
+- Items the game had not loaded yet lost their section and quality border, for example at a vendor, and did not get them back. They now keep what was known and update once the game has loaded them.
+- Updating AdiBags while the game runs no longer breaks sections when the update adds a file.
+- Consumables have a section per kind: food, drink, potions, elixirs, flasks, scrolls, bandages, weapon buffs (sharpening stones, oils, poisons) and the other groups of the game. Can be turned off under Filters, Item category.
+- Section titles read "Group (Subgroup)", such as "Trade Goods (Tailoring)". A section too narrow for that shows the subgroup; its tooltip has the whole title.
 - `/adb` is a short form of `/adibags`.
 - Combat: the sort buttons say you are in combat instead of raising a blocked action. Opening, closing, updating and using items never wait for combat to end, and the tests check it.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).

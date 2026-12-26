@@ -23,10 +23,12 @@ along with AdiBags.  If not, see <http://www.gnu.org/licenses/>.
 local _G = _G
 local GetItemInfo = _G.C_Item.GetItemInfo
 local TRADE_GOODS = _G.Enum.ItemClass.Tradegoods
+local CONSUMABLE = _G.Enum.ItemClass.Consumable
 local UNKNOWN = _G.UNKNOWN
 --GLOBALS>
 
 local addonName, addon = ...
+local L = addon.L
 
 ---@cast addon +AdiBags
 
@@ -76,8 +78,12 @@ function ItemDatabase:ReagentData(slotData)
   }
 end
 
+-- ItemData.lua is missing when AdiBags was updated while the game ran: the game finds new files only when it starts.
+local TRADE_GOOD_PROFESSIONS = addon.TRADE_GOOD_PROFESSIONS or {}
+local CONSUMABLE_KINDS = addon.CONSUMABLE_KINDS or {}
+
 -- Trade good subclasses that belong to one profession (skill line IDs). Elemental goods stay a group of their own: every
--- profession uses them. What the recipes tell about an item (ProfessionData.lua) comes first.
+-- profession uses them. What the recipes tell about an item (ItemData.lua) comes first.
 local SUBCLASS_PROFESSIONS = {
   [1] = 202,  -- Parts: Engineering
   [2] = 202,  -- Explosives: Engineering
@@ -92,12 +98,29 @@ local professionNames = {}
 -- The name of the profession that crafts a trade good or, when none does, uses it most. Nil when the recipes tell neither.
 function ItemDatabase:ProfessionName(slotData)
   if slotData.classID ~= TRADE_GOODS then return end
-  local profession = addon.TRADE_GOOD_PROFESSIONS[slotData.itemId] or SUBCLASS_PROFESSIONS[slotData.subclassID]
+  local profession = TRADE_GOOD_PROFESSIONS[slotData.itemId] or SUBCLASS_PROFESSIONS[slotData.subclassID]
   if not profession then return end
   if not professionNames[profession] then
     professionNames[profession] = C_TradeSkillUI.GetTradeSkillDisplayName(profession)
   end
   return professionNames[profession]
+end
+
+local FOOD_SPELL, DRINK_SPELL = 433, 430 -- "Food" and "Drink", in the language of the game
+local FOOD_AND_DRINK = 5
+local KIND_SUBCLASSES = { Potions = 1, Elixirs = 2, Bandages = 7 }
+
+-- The kind of a consumable: the game's own group, but with food and drink apart, and with the food, potions, sharpening stones
+-- and so on that the game files under "Other" where they belong.
+function ItemDatabase:ConsumableKind(slotData)
+  if slotData.classID ~= CONSUMABLE then return end
+  local kind = CONSUMABLE_KINDS[slotData.itemId] or (slotData.subclassID == FOOD_AND_DRINK and "Food")
+  if kind == "Food" or kind == "Drink" then
+    return C_Spell.GetSpellName(kind == "Food" and FOOD_SPELL or DRINK_SPELL) or slotData.subclass
+  elseif KIND_SUBCLASSES[kind] then
+    return C_Item.GetItemSubClassInfo(CONSUMABLE, KIND_SUBCLASSES[kind]) or slotData.subclass
+  end
+  return kind and L[kind] or slotData.subclass
 end
 
 addon.ItemDatabase = ItemDatabase

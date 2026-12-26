@@ -328,6 +328,7 @@ function addon:SetupDefaultFilters()
 					mergeGlyphs = true,
 					splitExpansion = false,
 					splitByProfession = true,
+					splitConsumables = true,
 				}
 			})
 		end
@@ -377,6 +378,13 @@ function addon:SetupDefaultFilters()
 					width = 'double',
 					order = 15,
 				},
+				splitConsumables = {
+					name = L['Split consumables by kind'],
+					desc = L['Put food, drink, potions, elixirs, scrolls, bandages and other consumables in a section each.'],
+					type = 'toggle',
+					width = 'double',
+					order = 16,
+				},
 				splitExpansion = {
 					name = L['Split trade/crafting goods by expansion'],
 					desc = L['Split trade/crafting goods by expansion'],
@@ -399,6 +407,9 @@ function addon:SetupDefaultFilters()
 			if class == TRADE_GOODS and self.db.profile.splitByProfession then
 				split = true
 				subclass = addon.ItemDatabase:ProfessionName(slotData) or subclass
+			elseif class == CONSUMMABLE and self.db.profile.splitConsumables then
+				split = true
+				subclass = addon.ItemDatabase:ConsumableKind(slotData) or subclass
 			end
 
 			local reagentData = addon.ItemDatabase:ReagentData(slotData)

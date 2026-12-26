@@ -139,7 +139,7 @@ for _, class in ipairs({ Texture, FontString, Frame }) do for k, v in pairs(Regi
 add(Texture, { SetTexture = function(f, t) S(f).texture = t end, GetTexture = function(f) return S(f).texture end })
 noop(Texture, "SetTexCoord SetBlendMode SetAtlas AddMaskTexture SetColorTexture SetGradient")
 add(FontString, { SetText = function(f, t) S(f).text = t and tostring(t) end, GetText = function(f) return S(f).text end,
-	SetFormattedText = function(f, ...) S(f).text = format(...) end, GetStringWidth = function(f) return 7 * #(S(f).text or "") end,
+	SetFormattedText = function(f, ...) S(f).text = format(...) end, GetStringWidth = function(f) return 7 * #(S(f).text or "") end, GetUnboundedStringWidth = function(f) return 7 * #(S(f).text or "") end,
 	GetStringHeight = function() return 12 end, GetFont = function() return "font", 12, "" end })
 noop(FontString, "SetFontObject SetJustifyH SetJustifyV SetTextColor SetFont SetShadowColor SetShadowOffset SetWordWrap")
 add(Frame, {
@@ -303,6 +303,9 @@ ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price, subc
 	[2589] = { "Linen Cloth", 1, 7, "Cloth", 20, "", 13, 5 },
 	[2840] = { "Copper Bar", 1, 7, "Metal & Stone", 20, "", 10, 7 }, [2770] = { "Copper Ore", 1, 7, "Metal & Stone", 20, "", 5, 7 },
 	[2678] = { "Mild Spices", 1, 7, "Other", 20, "", 2, 11 }, [7067] = { "Elemental Earth", 1, 7, "Elemental", 10, "", 100, 10 },
+	[4540] = { "Tough Hunk of Bread", 1, 0, "Food & Drink", 20, "", 1, 5 }, [159] = { "Refreshing Spring Water", 1, 0, "Food & Drink", 20, "", 1, 5 },
+	[2454] = { "Elixir of Lion's Strength", 1, 0, "Elixirs", 5, "", 20, 2 }, [2862] = { "Rough Sharpening Stone", 1, 0, "Other", 20, "", 3, 8 },
+	[5342] = { "Raptor Punch", 1, 0, "Food & Drink", 5, "", 3, 5 }, [5473] = { "Scorpid Surprise", 1, 0, "Food & Drink", 5, "", 3, 5 }, [4536] = { "Smelling Salts", 1, 0, "Other", 5, "", 3, 8 },
 	[2835] = { "Rough Stone", 1, 7, "Metal & Stone", 20, "", 3, 7 }, [12810] = { "Enchanted Leather", 1, 7, "Leather", 20, "", 100, 6 },
 	[2934] = { "Ruined Leather Scraps", 1, 7, "Leather", 20, "", 7, 6 }, [5117] = { "Vibrant Plume", 1, 7, "Other", 5, "", 9, 11 }, [7073] = { "Broken Fang", 0, 15, "Junk", 5, "", 6 },
 	[1482] = { "Shadowfang", 3, 2, "One-Handed Swords", 1, "INVTYPE_WEAPON", 500 }, [2512] = { "Rough Arrow", 1, 6, "Arrow", 200, "INVTYPE_AMMO", 0 },
@@ -311,8 +314,9 @@ ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price, subc
 }
 local function itemId(x) return tonumber(x) or tonumber(tostring(x):match("item:(%d+)")) end
 local function link(id) return ("|cnIQ%d:|Hitem:%d::::::::60:::::::|h[%s]|h|r"):format(ITEMS[id][2], id, ITEMS[id][1]) end
+UNKNOWN_ITEMS = {} -- items the client has no data for yet: it answers nil, asks the server and fires GET_ITEM_INFO_RECEIVED
 C_Item = {
-	GetItemInfo = function(x) local id = itemId(x) local i = ITEMS[id] if not i then return end
+	GetItemInfo = function(x) local id = itemId(x) local i = ITEMS[id] if not i or UNKNOWN_ITEMS[id] then return end
 		return i[1], link(id), i[2], 10, 1, CLASSES[i[3]], i[4], i[5], i[6], 1000 + id, i[7], i[3], i[8] or 0, 0, 0, nil, i[3] == 7 end,
 	GetItemClassInfo = function(c) return CLASSES[c] end, GetItemSubClassInfo = function(c, s) return c == 15 and s == 0 and "Junk" or "Subclass" .. c .. "." .. s end,
 	GetItemFamily = function() return 0 end, GetItemQualityColor = function() return 1, 1, 1, "ffffffff" end,
@@ -344,7 +348,7 @@ C_Container = {
 	GetContainerItemID = function(bag, slot) local i = at(bag, slot) return i and i.id end,
 	GetContainerItemLink = function(bag, slot) local i = at(bag, slot) return i and link(i.id) end,
 	GetContainerItemInfo = function(bag, slot) local i = at(bag, slot) return i and { iconFileID = 1000 + i.id, stackCount = i.count, isLocked = i.locked or false,
-		quality = ITEMS[i.id][2], isFiltered = false, hyperlink = link(i.id), itemID = i.id, hasLoot = false } end,
+		quality = not UNKNOWN_ITEMS[i.id] and ITEMS[i.id][2] or nil, isFiltered = false, hyperlink = link(i.id), itemID = i.id, hasLoot = false } end,
 	GetContainerItemQuestInfo = function(bag, slot) local i = at(bag, slot) return { isQuestItem = i and ITEMS[i.id][3] == 12 or false } end,
 	GetContainerItemCooldown = function() return 0, 0, 1 end, GetContainerItemPurchaseInfo = nothing, IsBattlePayItem = function() return false end,
 	ContainerIDToInventoryID = function(bag) return 30 + bag end, ShowContainerSellCursor = nothing, SocketContainerItem = nothing,
@@ -504,7 +508,7 @@ function BankPanel:CloseAllBankPopups() end
 BankPanel.TabSettingsMenu = new("Frame", nil, BankPanel)
 FrameUtil = { RegisterFrameForEvents = nothing, UnregisterFrameForEvents = nothing }
 ItemButtonUtil = { TriggerEvent = nothing, Event = {}, MarkItemSelectionFromBag = nothing, ClearPendingItemSelectionSource = nothing }
-C_Spell = { TargetSpellIsEnchanting = function() return false end }
+C_Spell = { GetSpellName = function(id) return ({ [430] = "Drink", [433] = "Food" })[id] end, TargetSpellIsEnchanting = function() return false end }
 BankFrame = new("Frame", "BankFrame", UIParent)
 S(BankFrame).shown = false
 for _, m in ipairs({ BankFrameBaseMixin, BankFrameMixin }) do for k, v in pairs(m) do BankFrame[k] = v end end

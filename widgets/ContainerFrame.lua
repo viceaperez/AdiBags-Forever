@@ -122,6 +122,8 @@ function containerProto:OnCreate(name, isBank, bagObject)
 	self.firstLoad = true
 
 	self.buttons = {}
+	self.loadingItems = {} -- slotId -> itemId the game has no data for yet
+	self.loadedSlots = {}
 	---@type {[number]: {[number]: ItemInfo}}
 	self.content = {}
 	self.stacks = {}
@@ -483,6 +485,7 @@ function containerProto:OnShow()
 	self:RegisterEvent('EQUIPMENT_SWAP_FINISHED', "ResumeUpdates")
 	self:RegisterEvent('AUCTION_MULTISELL_START', "PauseUpdates")
 	self:RegisterEvent('AUCTION_MULTISELL_UPDATE')
+	self:RegisterEvent('GET_ITEM_INFO_RECEIVED')
 	self:RegisterEvent('AUCTION_MULTISELL_FAILURE', "ResumeUpdates")
 	self:ResumeUpdates()
 	containerParentProto.OnShow(self)
@@ -746,7 +749,18 @@ function containerProto:UpdateContent(bag)
 				link, count = false, 0
 			end
 
-			if slotData.guid ~= guid or slotData.texture ~= texture then
+			-- The game answers nil until it has loaded the item; GET_ITEM_INFO_RECEIVED tells when. Keep what is known until then.
+			local loading = link and not name
+			if loading then
+				self.loadingItems[slotData.slotId] = itemId
+			end
+
+			if loading and slotData.name and slotData.link == link and slotData.guid == guid then
+				if slotData.count ~= count then
+					slotData.count = count
+					changed[slotData.slotId] = slotData
+				end
+			elseif slotData.guid ~= guid or slotData.texture ~= texture then
 				local prevSlotId = slotData.slotId
 				local prevLink = slotData.link
 				local prevGUID = slotData.guid
@@ -793,6 +807,48 @@ function containerProto:UpdateContent(bag)
 		end
 	end
 	content.size = newSize
+end
+
+-- Give items their section and border once the game has loaded them, all in one go.
+function containerProto:GET_ITEM_INFO_RECEIVED(_, itemId, success)
+	for slotId, loadingId in pairs(self.loadingItems) do
+		if loadingId == itemId then
+			-- Asking again for an item the server does not know would never end
+			self.loadedSlots[slotId] = success or nil
+			self.loadingItems[slotId] = nil
+		end
+	end
+	if next(self.loadedSlots) and not self.loadTimer then
+		self.loadTimer = true
+		C_Timer.After(0.1, function()
+			self.loadTimer = nil
+			self:RefreshLoadedItems()
+		end)
+	end
+end
+
+function containerProto:RefreshLoadedItems()
+	local slots = self.loadedSlots
+	self.loadedSlots = {}
+	if self.paused then return end -- ResumeUpdates reads every bag again
+	local bags, layout = {}, false
+	for slotId in pairs(slots) do
+		bags[GetBagSlotFromId(slotId)] = true
+	end
+	for bag in pairs(bags) do
+		self:UpdateContent(bag)
+	end
+	self:UpdateButtons()
+	for slotId in pairs(slots) do
+		local button = self.buttons[slotId]
+		if button then
+			button:FullUpdate()
+			layout = layout or button:GetSection() ~= self.ToSortSection
+		end
+	end
+	if layout then
+		self:FullUpdate()
+	end
 end
 
 function containerProto:HasContentChanged()
