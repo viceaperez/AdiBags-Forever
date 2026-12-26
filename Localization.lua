@@ -191,6 +191,8 @@ L["Please note this filter matchs every item. Any filter with lower priority tha
 L["Put any item that can be equipped (including bags) into the \"Equipment\" section."] = true
 L["Put items belonging to one or more sets of the built-in gear manager in specific sections."] = true
 L["Put items in sections depending on their first-level category at the Auction House."] = true
+L["Put each trade/crafting good in a section named after the profession that crafts it, or else uses it most."] = true
+L["Split trade/crafting goods by profession"] = true
 L["Put quest-related items in their own section."] = true
 L["Quest Items"] = true
 L["Section setup"] = true

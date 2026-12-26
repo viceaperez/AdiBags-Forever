@@ -15,6 +15,9 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - An item dropped on an empty part of the window goes straight to a free slot, without running Blizzard's click code as an addon.
 - Dropping an item on a section title reaches the modules that handle it.
 - The "Bag Lag Fix" experiment is no longer switched on at random for 1% of players. It is still in the options.
+- Trade goods have a section per profession (Tailoring, Blacksmithing, Cooking...): the one that crafts the item or, when none does, the one with the most recipes for it, from the recipes in the game. Elemental goods, which most professions use, stay together. Can be turned off under Filters, Item category.
+- `/adb` is a short form of `/adibags`.
+- Combat: the sort buttons say you are in combat instead of raising a blocked action. Opening, closing, updating and using items never wait for combat to end, and the tests check it.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).
 
 ## The port

@@ -13,7 +13,7 @@ local backpack = ns:GetModule("Backpack")
 check("backpack open", backpack:IsOpen(), true)
 local sections = Sections(ns, "Backpack")
 for name, items in pairs({ ["Free space"] = "(empty) x15", Consumable = "Minor Healing Potion x3", Junk = "Broken Fang x2", Quest = "Iron Pike x4",
-	Miscellaneous = "Hearthstone x1", ["Trade Goods"] = "Linen Cloth x20, Linen Cloth x7", Weapon = "Shadowfang x1" }) do
+	Miscellaneous = "Hearthstone x1", Tailoring = "Linen Cloth x20, Linen Cloth x7", Weapon = "Shadowfang x1" }) do
 	check("section " .. name, sections[name], items)
 	sections[name] = nil
 end
@@ -53,11 +53,11 @@ check("dropped item in a new slot", cursor == nil and BAGS[0][6] == nil, true)
 C_Container.PickupContainerItem(0, 8)
 fire("CURSOR_CHANGED")
 for _, section in pairs(backpack:GetFrame().sections) do
-	if section.name == "Trade Goods" then drag(section.Header) break end
+	if section.name == "Tailoring" then drag(section.Header) break end
 end
 fire("CURSOR_CHANGED") wait() wait(1)
 noErrors("drop on a section")
-check("potion in the section it was dropped on", (Sections(ns, "Backpack")["Trade Goods"] or ""):find("Minor Healing Potion", 1, true) ~= nil, true)
+check("potion in the section it was dropped on", (Sections(ns, "Backpack").Tailoring or ""):find("Minor Healing Potion", 1, true) ~= nil, true)
 
 -- The keyring stays Blizzard's: its button opens and closes it.
 debug.setstacktaint(nil)

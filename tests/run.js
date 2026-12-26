@@ -6,5 +6,5 @@ const globals = {
   ...require("./vendor")(), FILES: files("AdiBags_Camelot.toc"), CONFIG_FILES: files("AdiBags_Config/AdiBags_Config_Camelot.toc"),
   WOW: fs.readFileSync(path.join(__dirname, "wow.lua"), "utf8"),
 };
-const scripts = process.argv.length > 2 ? process.argv.slice(2) : ["bags.lua", "bank.lua", "options.lua"];
+const scripts = process.argv.length > 2 ? process.argv.slice(2) : ["bags.lua", "bank.lua", "combat.lua", "professions.lua", "options.lua"];
 for (const script of scripts) run({ script: path.join(__dirname, script), globals });

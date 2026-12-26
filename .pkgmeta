@@ -26,6 +26,7 @@ move-folders:
 
 ignore:
   - tests
+  - tools
   - docs
   - package.json
   - deploy

@@ -81,7 +81,25 @@ local function setShown(f, shown)
 	if not was and visible(f) then eachVisible(f, function(c) if visible(c) then run(c, "OnShow") end end)
 	elseif was then eachVisible(f, function(c) run(c, "OnHide") end) end
 end
-local function add(class, methods) for k, fn in pairs(methods) do class[k] = native(fn) end end
+-- A frame made from a secure template is protected, and so is every frame around it: in combat an addon can't show, hide, move
+-- or resize it. A bag window with one inside would lock.
+SECURE = { SecureActionButtonTemplate = true, SecureHandlerBaseTemplate = true, SecureFrameTemplate = true, InsecureActionButtonTemplate = true }
+local function protected(f)
+	if state[f].protected then return true end
+	for _, c in ipairs(state[f].children) do if protected(c) then return true end end
+	return false
+end
+local LOCKED = {}
+for name in ("Show Hide SetShown SetPoint SetAllPoints ClearAllPoints SetParent SetSize SetWidth SetHeight SetScale SetFrameLevel SetAttribute EnableMouse"):gmatch("%S+") do LOCKED[name] = true end
+local function add(class, methods)
+	for k, fn in pairs(methods) do
+		class[k] = native(LOCKED[k] and function(f, ...)
+			if inCombat and state[f] and protected(f) then blocked[#blocked + 1] = k error("ADDON_ACTION_BLOCKED " .. k, 2) end
+			return fn(f, ...)
+		end or fn)
+	end
+end
+blocked = {}
 local function noop(class, names) for name in names:gmatch("%S+") do class[name] = native(nothing) end end
 
 add(Region, {
@@ -142,7 +160,7 @@ add(Frame, {
 	CreateTexture = function(f, name) return new("Texture", name, f) end,
 	CreateFontString = function(f, name) return new("FontString", name, f) end,
 	SetAttribute = function(f, k, v) S(f).attributes[k] = v run(f, "OnAttributeChanged", k, v) end,
-	GetAttribute = function(f, k) return S(f).attributes[k] end, IsProtected = function() return false end,
+	GetAttribute = function(f, k) return S(f).attributes[k] end, IsProtected = function(f) return protected(f) end,
 	GetChildren = function(f) -- frames only
 		local t = {} for _, c in ipairs(S(f).children) do if S(c).level and c.GetFrameLevel then t[#t + 1] = c end end return unpack(t)
 	end,
@@ -218,7 +236,10 @@ CreateFrame = native(function(kind, name, parent, templates)
 		region(f, "FontString", "Count")
 		if name then _G[name .. "Count"] = f.Count end
 	end
-	for template in (templates or ""):gmatch("[^%s,]+") do (TEMPLATES[template] or error("no stand-in for template " .. template))(f) end
+	for template in (templates or ""):gmatch("[^%s,]+") do 
+		if SECURE[template] then S(f).protected = true end
+		(TEMPLATES[template] or error("no stand-in for template " .. template))(f)
+	end
 	return f
 end)
 
@@ -277,9 +298,13 @@ for i, n in ipairs({ "CLASSIC", "BURNING_CRUSADE", "WRATH_OF_THE_LICH_KING", "CA
 
 local CLASSES = { [0] = "Consumable", "Container", "Weapon", "Gem", "Armor", "Reagent", "Projectile", "Trade Goods", nil, "Recipe", nil, "Quiver", "Quest", "Key", nil, "Miscellaneous" }
 CLASSES[9], CLASSES[11], CLASSES[12], CLASSES[13], CLASSES[15] = "Recipe", "Quiver", "Quest", "Key", "Miscellaneous"
-ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price
+ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price, subclass ID
 	[6948] = { "Hearthstone", 1, 15, "Junk", 1, "", 0 }, [118] = { "Minor Healing Potion", 1, 0, "Potion", 5, "", 5 },
-	[2589] = { "Linen Cloth", 1, 7, "Cloth", 20, "", 13 }, [7073] = { "Broken Fang", 0, 15, "Junk", 5, "", 6 },
+	[2589] = { "Linen Cloth", 1, 7, "Cloth", 20, "", 13, 5 },
+	[2840] = { "Copper Bar", 1, 7, "Metal & Stone", 20, "", 10, 7 }, [2770] = { "Copper Ore", 1, 7, "Metal & Stone", 20, "", 5, 7 },
+	[2678] = { "Mild Spices", 1, 7, "Other", 20, "", 2, 11 }, [7067] = { "Elemental Earth", 1, 7, "Elemental", 10, "", 100, 10 },
+	[2835] = { "Rough Stone", 1, 7, "Metal & Stone", 20, "", 3, 7 }, [12810] = { "Enchanted Leather", 1, 7, "Leather", 20, "", 100, 6 },
+	[2934] = { "Ruined Leather Scraps", 1, 7, "Leather", 20, "", 7, 6 }, [5117] = { "Vibrant Plume", 1, 7, "Other", 5, "", 9, 11 }, [7073] = { "Broken Fang", 0, 15, "Junk", 5, "", 6 },
 	[1482] = { "Shadowfang", 3, 2, "One-Handed Swords", 1, "INVTYPE_WEAPON", 500 }, [2512] = { "Rough Arrow", 1, 6, "Arrow", 200, "INVTYPE_AMMO", 0 },
 	[4496] = { "Small Brown Pouch", 1, 1, "Bag", 1, "INVTYPE_BAG", 125 }, [5396] = { "Key to Searing Gorge", 1, 13, "Key", 1, "", 0 },
 	[5519] = { "Iron Pike", 1, 12, "Quest", 20, "", 0 },
@@ -288,7 +313,7 @@ local function itemId(x) return tonumber(x) or tonumber(tostring(x):match("item:
 local function link(id) return ("|cnIQ%d:|Hitem:%d::::::::60:::::::|h[%s]|h|r"):format(ITEMS[id][2], id, ITEMS[id][1]) end
 C_Item = {
 	GetItemInfo = function(x) local id = itemId(x) local i = ITEMS[id] if not i then return end
-		return i[1], link(id), i[2], 10, 1, CLASSES[i[3]], i[4], i[5], i[6], 1000 + id, i[7], i[3], 0, 0, 0, nil, i[3] == 7 end,
+		return i[1], link(id), i[2], 10, 1, CLASSES[i[3]], i[4], i[5], i[6], 1000 + id, i[7], i[3], i[8] or 0, 0, 0, nil, i[3] == 7 end,
 	GetItemClassInfo = function(c) return CLASSES[c] end, GetItemSubClassInfo = function(c, s) return c == 15 and s == 0 and "Junk" or "Subclass" .. c .. "." .. s end,
 	GetItemFamily = function() return 0 end, GetItemQualityColor = function() return 1, 1, 1, "ffffffff" end,
 	GetItemGUID = function(loc) return BAGS[loc.bagID][loc.slotIndex].guid end, DoesItemExist = function(loc) local bag, slot = loc:GetBagAndSlot() return bag ~= nil and BAGS[bag] ~= nil and BAGS[bag][slot] ~= nil end,
@@ -334,6 +359,11 @@ C_Container = {
 		elseif there then cursor = { bag = bag, slot = slot, item = there } end
 	end,
 }
+-- Sorting is the game's to refuse in combat.
+for _, name in ipairs({ "SortBags", "SortBank" }) do
+	local sort = C_Container[name]
+	C_Container[name] = function(...) if inCombat then error("ADDON_ACTION_BLOCKED " .. name) end return sort(...) end
+end
 for k, fn in pairs(C_Container) do C_Container[k] = native(fn) end
 C_Container.UseContainerItem = useItem
 CursorHasItem = native(function() return cursor ~= nil end)
@@ -371,7 +401,7 @@ GetCoinTextureString = native(function(c) return c .. "c" end) BreakUpLargeNumbe
 InCombatLockdown = native(function() return inCombat or false end)
 IsLoggedIn = native(function() return true end)
 MAX_PLAYER_LEVEL, SOUNDKIT = 60, setmetatable({}, { __index = function(_, k) return k end })
-for name, text in pairs({ BANK = "Bank", BANK_BAG = "Bank bag", BANK_BAG_PURCHASE = "Buy a bank bag slot", BANKSLOTPURCHASE = "Purchase", COSTS_LABEL = "Cost:",
+for name, text in pairs({ BANK = "Bank", ERR_NOT_IN_COMBAT = "You can't do that while in combat.", BANK_BAG = "Bank bag", BANK_BAG_PURCHASE = "Buy a bank bag slot", BANKSLOTPURCHASE = "Purchase", COSTS_LABEL = "Cost:",
 	CLOSE = "Close", UNKNOWN = "Unknown", ADDON_LOAD_FAILED = "%s failed: %s", INVTYPE_WEAPON = "One-Hand" }) do _G[name] = text end
 BAG_ITEM_QUALITY_COLORS, ITEM_QUALITY_COLORS = {}, {}
 for i = 0, 8 do BAG_ITEM_QUALITY_COLORS[i], ITEM_QUALITY_COLORS[i] = { r = 1, g = 1, b = 1 }, { r = 1, g = 1, b = 1, hex = "|cffffffff" } end
@@ -385,7 +415,8 @@ C_NewItems = { IsNewItem = function() return false end, RemoveNewItem = nothing 
 C_AuctionHouse = { IsSellItemValid = function() return false end }
 local function no() return false end
 C_AzeriteEmpoweredItem, C_Soulbinds = { IsAzeriteEmpoweredItemByID = no, IsAzeriteEmpoweredItem = no }, { IsItemConduitByItemInfo = no }
-C_AzeriteItem, C_TradeSkillUI = { FindActiveAzeriteItem = nothing }, { GetItemReagentQualityInfo = nothing, GetItemCraftedQualityInfo = nothing,
+C_AzeriteItem, C_TradeSkillUI = { FindActiveAzeriteItem = nothing }, { GetItemReagentQualityInfo = nothing,
+	GetTradeSkillDisplayName = function(id) return ({ [165] = "Leatherworking", [185] = "Cooking", [186] = "Mining", [197] = "Tailoring", [164] = "Blacksmithing", [333] = "Enchanting" })[id] or error("no profession " .. tostring(id)) end, GetItemCraftedQualityInfo = nothing,
 	GetItemReagentQualityByItemInfo = nothing, GetItemCraftedQualityByItemInfo = nothing }
 C_ItemSocketInfo, C_MountJournal = { IsArtifactRelicItem = function() return false end }, { IsItemMountEquipment = function() return false end }
 C_PlayerInfo = { CanPlayerUseMountEquipment = function() return false end }

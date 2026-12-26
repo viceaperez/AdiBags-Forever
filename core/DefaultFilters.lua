@@ -327,6 +327,7 @@ function addon:SetupDefaultFilters()
 					mergeGems = true,
 					mergeGlyphs = true,
 					splitExpansion = false,
+					splitByProfession = true,
 				}
 			})
 		end
@@ -369,6 +370,13 @@ function addon:SetupDefaultFilters()
 					width = 'double',
 					order = 30,
 				},
+				splitByProfession = {
+					name = L['Split trade/crafting goods by profession'],
+					desc = L['Put each trade/crafting good in a section named after the profession that crafts it, or else uses it most.'],
+					type = 'toggle',
+					width = 'double',
+					order = 15,
+				},
 				splitExpansion = {
 					name = L['Split trade/crafting goods by expansion'],
 					desc = L['Split trade/crafting goods by expansion'],
@@ -387,9 +395,14 @@ function addon:SetupDefaultFilters()
 				class, subclass = TRADE_GOODS, class
 			end
 
-			--TODO: Implement an option to override `subclass` with professions from our `addon.TRADESKILL_MAP`?
+			local split = self.db.profile.splitBySubclass[class]
+			if class == TRADE_GOODS and self.db.profile.splitByProfession then
+				split = true
+				subclass = addon.ItemDatabase:ProfessionName(slotData) or subclass
+			end
+
 			local reagentData = addon.ItemDatabase:ReagentData(slotData)
-			if self.db.profile.splitBySubclass[class] then
+			if split then
 				return (self.db.profile.splitExpansion and reagentData and reagentData.expacName and subclass..": "..reagentData.expacName)
 				or subclass, class
 			else

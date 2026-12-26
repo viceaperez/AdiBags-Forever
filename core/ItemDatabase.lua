@@ -76,4 +76,28 @@ function ItemDatabase:ReagentData(slotData)
   }
 end
 
+-- Trade good subclasses that belong to one profession (skill line IDs). Elemental goods stay a group of their own: every
+-- profession uses them. What the recipes tell about an item (ProfessionData.lua) comes first.
+local SUBCLASS_PROFESSIONS = {
+  [1] = 202,  -- Parts: Engineering
+  [2] = 202,  -- Explosives: Engineering
+  [5] = 197,  -- Cloth: Tailoring
+  [6] = 165,  -- Leather: Leatherworking
+  [8] = 185,  -- Cooking
+  [9] = 171,  -- Herb: Alchemy
+  [12] = 333, -- Enchanting
+}
+local professionNames = {}
+
+-- The name of the profession that crafts a trade good or, when none does, uses it most. Nil when the recipes tell neither.
+function ItemDatabase:ProfessionName(slotData)
+  if slotData.classID ~= TRADE_GOODS then return end
+  local profession = addon.TRADE_GOOD_PROFESSIONS[slotData.itemId] or SUBCLASS_PROFESSIONS[slotData.subclassID]
+  if not profession then return end
+  if not professionNames[profession] then
+    professionNames[profession] = C_TradeSkillUI.GetTradeSkillDisplayName(profession)
+  end
+  return professionNames[profession]
+end
+
 addon.ItemDatabase = ItemDatabase
