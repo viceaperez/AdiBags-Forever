@@ -395,15 +395,6 @@ end
 -- Item and container family
 --------------------------------------------------------------------------------
 
--- The game sorts bags only out of combat; nothing else here has to wait for it.
-function addon:RefuseInCombat(action)
-	if InCombatLockdown() then
-		UIErrorsFrame:AddMessage(ERR_NOT_IN_COMBAT, 1, 0.1, 0.1)
-		self:ReportBlocked(action, L["the game does not allow it in combat"])
-		return true
-	end
-end
-
 -- Actions that did not go through: said in chat and kept in the saved variables, with the reason and the time.
 local BLOCKED_LOG_SIZE = 50
 local BLOCKED_REPEAT = 10 -- seconds in which the same report is counted instead of said again

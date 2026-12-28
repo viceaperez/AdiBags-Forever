@@ -40,8 +40,12 @@ inCombat = true
 fire("ADDON_ACTION_BLOCKED", "AdiBags", "Frame:Show()")
 check("combat noted", log()[#log()].combat, true)
 reported("blocked in combat", "Frame:Show()", "the game does not allow it in combat")
-backpack:Sort()
-reported("sort in combat", "Sorting", "the game does not allow it in combat")
+sortBlocked = true
+backpack:Sort() wait(2)
+reported("sort refused", "SortBags()", "the game does not allow it in combat")
+ns:GetModule("Bank"):Sort()
+reported("bank sort refused", "SortBank()", "the game does not allow it in combat")
+sortBlocked = nil
 works("in combat")
 inCombat = false
 

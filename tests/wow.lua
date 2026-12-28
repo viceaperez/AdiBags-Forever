@@ -365,10 +365,10 @@ C_Container = {
 		elseif there then cursor = { bag = bag, slot = slot, item = there } end
 	end,
 }
--- Sorting is the game's to refuse in combat.
+-- The game sorts in combat too (seen in the game for the bags); a test can make it refuse.
 for _, name in ipairs({ "SortBags", "SortBank" }) do
 	local sort = C_Container[name]
-	C_Container[name] = function(...) if inCombat then error("ADDON_ACTION_BLOCKED " .. name) end return sort(...) end
+	C_Container[name] = function(...) if sortBlocked then return fire("ADDON_ACTION_BLOCKED", "AdiBags", name .. "()") end return sort(...) end
 end
 for k, fn in pairs(C_Container) do C_Container[k] = native(fn) end
 C_Container.UseContainerItem = useItem

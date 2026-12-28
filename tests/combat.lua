@@ -34,7 +34,7 @@ check("use the loot", useBagItem(ns, "Backpack", 0, 5), "bag 0 slot 5 bank 0")
 fire("BAG_UPDATE_COOLDOWN") fire("PLAYER_EQUIPMENT_CHANGED", 16, false) fire("ITEM_LOCK_CHANGED", 0, 5) step("events")
 
 backpack:Sort(true) step("sort")
-check("sorted in combat", #sorted, 0)
+check("sorted in combat", sorted[1], "bags")
 
 ToggleAllBags() step("close")
 check("closed", backpack:IsOpen() or false, false)
@@ -45,11 +45,9 @@ check("loot in its section", Sections(ns, "Backpack").Weapon, "Shadowfang x1")
 visitNPC(Enum.PlayerInteractionType.Banker) step("bank")
 check("bank opened", bank:IsOpen(), true)
 check("bank window protected", bank:GetFrame():IsProtected(), false)
+bank:Sort() step("sort the bank")
+check("bank sorted in combat", sorted[2], "bank0")
 leaveNPC(Enum.PlayerInteractionType.Banker) step("leave the bank")
 check("bank closed", bank:IsOpen() or false, false)
 
-inCombat = false
-debug.setstacktaint(nil)
-backpack:Sort(true) step("sort after combat")
-check("sorted after combat", sorted[1], "bags")
 finish("combat")

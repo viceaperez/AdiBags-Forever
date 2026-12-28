@@ -199,7 +199,6 @@ L["Weapon buffs"] = true
 L["%s: %s was blocked: %s."] = true
 L["You were in combat."] = true
 L["No blocked actions."] = true
-L["Sorting"] = true
 L["Emptying the bag"] = true
 L["Changing gear"] = true
 L["Posting auctions"] = true
