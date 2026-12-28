@@ -36,6 +36,26 @@ fire("BAG_UPDATE_COOLDOWN") fire("PLAYER_EQUIPMENT_CHANGED", 16, false) fire("IT
 backpack:Sort(true) step("sort")
 check("sorted in combat", sorted[1], "bags")
 
+-- Every kind of item, on buttons that showed other items before, with and without the auto loot key
+for round, ids in ipairs({ { 7973, 5519, 1482, 118 }, { 5519, 118, 7973, 1482 } }) do
+	for i, id in ipairs(ids) do put(1, i, id) end
+	fire("BAG_UPDATE", 1) fire("BAG_UPDATE_DELAYED") step("other items " .. round)
+	for i, id in ipairs(ids) do
+		check(round .. ": use " .. ITEMS[id][1], useBagItem(ns, "Backpack", 1, i), "bag 1 slot " .. i .. " bank 0")
+	end
+	for i, id in ipairs(ids) do
+		if id == 7973 then
+			holdKey("AUTOLOOTTOGGLE")
+			check(round .. ": auto loot key", useBagItem(ns, "Backpack", 1, i), "bag 1 slot " .. i .. " bank 0")
+			holdKey(nil)
+		end
+	end
+	step("used " .. round)
+end
+
+for slot = 1, 4 do BAGS[1][slot] = nil end
+fire("BAG_UPDATE", 1) fire("BAG_UPDATE_DELAYED")
+
 ToggleAllBags() step("close")
 check("closed", backpack:IsOpen() or false, false)
 ToggleAllBags() step("open again")

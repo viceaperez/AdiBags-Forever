@@ -38,6 +38,7 @@ end
 local function onError(e) errors[#errors + 1] = tostring(e) .. "\n" .. debugstack(2) end
 debugstack = debugstack or function() return debug.traceback("", 2) end
 function geterrorhandler() return onError end
+seterrorhandler(onError) -- what securecallfunction catches
 -- Calls fn as the game calls a script: errors are reported and its taint ends with it.
 local function dispatch(fn, ...)
 	local args, n = { ... }, select("#", ...)
@@ -186,6 +187,7 @@ add(Tooltip, { SetOwner = function(f, owner) S(f).owner, S(f).lines = owner, {} 
 	AddLine = function(f, t) tinsert(S(f).lines, t) end, AddDoubleLine = function(f, a, b) tinsert(S(f).lines, tostring(a) .. ": " .. tostring(b)) end,
 	SetText = function(f, t) S(f).lines = { t } end, SetInventoryItem = function() return true end, SetBagItem = function() return true end })
 function Points(f) return S(f).points end
+function MergeTable(to, from) for k, v in pairs(from) do to[k] = v end end
 PixelUtil = { SetWidth = function(f, w) f:SetWidth(w) end, SetHeight = function(f, h) f:SetHeight(h) end }
 function TooltipLines() return table.concat(S(GameTooltip).lines or {}, "|") end
 Animation.SetScript = Frame.SetScript
@@ -313,10 +315,10 @@ ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price, subc
 	[2934] = { "Ruined Leather Scraps", 1, 7, "Leather", 20, "", 7, 6 }, [5117] = { "Vibrant Plume", 1, 7, "Other", 5, "", 9, 11 }, [7073] = { "Broken Fang", 0, 15, "Junk", 5, "", 6 },
 	[1482] = { "Shadowfang", 3, 2, "One-Handed Swords", 1, "INVTYPE_WEAPON", 500 }, [2512] = { "Rough Arrow", 1, 6, "Arrow", 200, "INVTYPE_AMMO", 0 },
 	[4496] = { "Small Brown Pouch", 1, 1, "Bag", 1, "INVTYPE_BAG", 125 }, [5396] = { "Key to Searing Gorge", 1, 13, "Key", 1, "", 0 },
-	[5519] = { "Iron Pike", 1, 12, "Quest", 20, "", 0 },
+	[5519] = { "Iron Pike", 1, 12, "Quest", 20, "", 0 }, [7973] = { "Big-mouth Clam", 1, 15, "Junk", 20, "", 0 },
 }
 local function itemId(x) return tonumber(x) or tonumber(tostring(x):match("item:(%d+)")) end
-local function link(id) return ("|cnIQ%d:|Hitem:%d::::::::60:::::::|h[%s]|h|r"):format(ITEMS[id][2], id, ITEMS[id][1]) end
+local function link(id) return ("|cnIQ%d:|Hitem:%d::::::::60:1484:::::::::|h[%s]|h|r"):format(ITEMS[id][2], id, ITEMS[id][1]) end
 UNKNOWN_ITEMS = {} -- items the client has no data for yet: it answers nil, asks the server and fires GET_ITEM_INFO_RECEIVED
 C_Item = {
 	GetItemInfo = function(x) local id = itemId(x) local i = ITEMS[id] if not i or UNKNOWN_ITEMS[id] then return end
@@ -335,6 +337,7 @@ for i = 6, 14 do BAGS[i] = { size = 0 } end
 BAGS[6].size, BAGS[7].size = 28, 6
 local guid = 0
 function put(bag, slot, id, count) guid = guid + 1 BAGS[bag][slot] = { id = id, count = count or 1, guid = "Item-" .. guid } end
+put = native(put) -- the game fills the bags, whoever ran before
 local function at(bag, slot) return BAGS[bag] and BAGS[bag][slot] end
 local function numFree(bag) local n = 0 for i = 1, BAGS[bag].size do if not BAGS[bag][i] then n = n + 1 end end return n end
 used, moved, sorted, cursor = {}, {}, {}, nil
@@ -351,7 +354,7 @@ C_Container = {
 	GetContainerItemID = function(bag, slot) local i = at(bag, slot) return i and i.id end,
 	GetContainerItemLink = function(bag, slot) local i = at(bag, slot) return i and link(i.id) end,
 	GetContainerItemInfo = function(bag, slot) local i = at(bag, slot) return i and { iconFileID = 1000 + i.id, stackCount = i.count, isLocked = i.locked or false,
-		quality = not UNKNOWN_ITEMS[i.id] and ITEMS[i.id][2] or nil, isFiltered = false, hyperlink = link(i.id), itemID = i.id, hasLoot = false } end,
+		quality = not UNKNOWN_ITEMS[i.id] and ITEMS[i.id][2] or nil, isFiltered = false, hyperlink = link(i.id), itemID = i.id, hasLoot = i.id == 7973 } end,
 	GetContainerItemQuestInfo = function(bag, slot) local i = at(bag, slot) return { isQuestItem = i and ITEMS[i.id][3] == 12 or false } end,
 	GetContainerItemCooldown = function() return 0, 0, 1 end, GetContainerItemPurchaseInfo = nothing, IsBattlePayItem = function() return false end,
 	ContainerIDToInventoryID = function(bag) return 30 + bag end, ShowContainerSellCursor = nothing, SocketContainerItem = nothing,
@@ -397,6 +400,10 @@ for name in ([[PlaySound MoneyFrame_SetType MoneyFrame_Update SmallMoneyFrame_On
 	UIDropDownMenu_AddButton ToggleDropDownMenu PickupBagFromSlot CloseDropDownMenus RegisterUIPanel ContainerFrameItemButton_CalculateItemTooltipAnchors]]):gmatch("%S+") do _G[name] = native(nothing) end
 for name in ([[IsAltKeyDown IsShiftKeyDown IsControlKeyDown IsModifierKeyDown IsModifiedClick SpellIsTargeting SpellCanTargetItem
 	SpellCanTargetItemID IsInventoryItemLocked PutItemInBag CloseWindows]]):gmatch("%S+") do _G[name] = native(function() return false end) end
+-- The key held down for a modified click, such as "AUTOLOOTTOGGLE"
+local heldKey
+holdKey = native(function(what) heldKey = what end)
+IsModifiedClick = native(function(what) return heldKey ~= nil and (what == nil or what == heldKey) end)
 GetCVarBool = native(function(name) return name == "showKeyring" end)
 GetInventoryItemTexture = native(function(_, slot) return BAGS[slot - 30] and BAGS[slot - 30].size > 0 and 7 or nil end)
 SetCursorHoveredItemTradeItem = nothing
