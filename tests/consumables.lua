@@ -4,6 +4,7 @@ assert(loadstring(WOW, "@wow.lua"))()
 for slot, id in ipairs({ 4540, 5473, 159, 5342, 2454, 2862, 4536, 118, 6948 }) do put(0, slot, id, 1) end
 for slot = 10, 16 do put(0, slot, 2589, 20) end
 local ns = LoadAdiBags()
+ns.db.profile.sectionBorders = false -- the test font is wide: the whole title fits only here
 debug.setstacktaint(nil)
 local filter = ns:GetModule("ItemCategory")
 local function sections(what, want)

@@ -37,6 +37,7 @@ addon.isCata = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
 
 --<GLOBALS
 local _G = _G
+local ceil = _G.ceil
 local BACKPACK_CONTAINER = _G.BACKPACK_CONTAINER or ( Enum.BagIndex and Enum.BagIndex.Backpack ) or 0
 local REAGENTBAG_CONTAINER = ( Enum.BagIndex and Enum.BagIndex.REAGENTBAG_CONTAINER ) or 5
 local BANK_CONTAINER = _G.BANK_CONTAINER or ( Enum.BagIndex and Enum.BagIndex.Bank ) or -1
@@ -207,6 +208,27 @@ addon.SECTION_SPACING = addon.ITEM_SIZE / 3 + addon.ITEM_SPACING
 addon.BAG_INSET = 8
 addon.TOP_PADDING = 32
 addon.HEADER_SIZE = 14 + addon.ITEM_SPACING
+
+-- What keeps the sections apart: empty space, or a border. Neighbors share the line of their borders, hence the -1.
+addon.SECTION_LOOKS = {
+	spaced = {
+		item = addon.ITEM_SPACING, header = addon.HEADER_SIZE, padding = 0,
+		headerOverflow = addon.SECTION_SPACING - addon.ITEM_SPACING,
+		section = ceil((addon.ITEM_SIZE + addon.ITEM_SPACING) / 2) / 2,
+		row = addon.ITEM_SPACING * 2,
+		column = ceil((addon.ITEM_SIZE + addon.ITEM_SPACING) / 2),
+		slack = ceil((addon.ITEM_SIZE + addon.ITEM_SPACING) / 2) / 2,
+		narrower = ceil((addon.ITEM_SIZE + addon.ITEM_SPACING) / 2), -- for how many columns fit under the window's title
+	},
+	bordered = {
+		item = 2, header = 15, padding = 3,
+		headerOverflow = -1,
+		section = -1, row = -1, column = -1,
+		slack = 10, -- lets as many small sections share a row as empty space does
+		narrower = 11,
+		border = true,
+	},
+}
 addon.EMPTY_SLOT_FILE = [[Interface\BUTTONS\UI-EmptySlot]]
 
 addon.BACKDROP = {
@@ -316,6 +338,7 @@ addon.DEFAULT_SETTINGS = {
 		hideAnchor = true,
 		autoDeposit = false,
 		compactLayout = false,
+		sectionBorders = true,
 		gridLayout = false,
 	},
 	char = {

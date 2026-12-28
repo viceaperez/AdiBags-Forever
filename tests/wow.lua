@@ -185,6 +185,8 @@ add(Tooltip, { SetOwner = function(f, owner) S(f).owner, S(f).lines = owner, {} 
 	NumLines = function(f) return #(S(f).lines or {}) end, ClearLines = function(f) S(f).lines = {} end,
 	AddLine = function(f, t) tinsert(S(f).lines, t) end, AddDoubleLine = function(f, a, b) tinsert(S(f).lines, tostring(a) .. ": " .. tostring(b)) end,
 	SetText = function(f, t) S(f).lines = { t } end, SetInventoryItem = function() return true end, SetBagItem = function() return true end })
+function Points(f) return S(f).points end
+PixelUtil = { SetWidth = function(f, w) f:SetWidth(w) end, SetHeight = function(f, h) f:SetHeight(h) end }
 function TooltipLines() return table.concat(S(GameTooltip).lines or {}, "|") end
 Animation.SetScript = Frame.SetScript
 Animation.CreateAnimation = native(function(f) return new("Animation", nil, f) end)

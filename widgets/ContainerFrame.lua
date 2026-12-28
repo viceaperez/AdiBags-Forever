@@ -74,7 +74,6 @@ local SplitSectionKey = addon.SplitSectionKey
 
 local ITEM_SIZE = addon.ITEM_SIZE
 local ITEM_SPACING = addon.ITEM_SPACING
-local SECTION_SPACING = addon.SECTION_SPACING
 local BAG_INSET = addon.BAG_INSET
 local HEADER_SIZE = addon.HEADER_SIZE
 
@@ -1124,9 +1123,11 @@ function containerProto:ResizeToSortSection(forceLayout)
 		return
 	end
 	local width = max(self.Content:GetWidth(), self.minWidth or 0)
-	local numCols = floor((width + ITEM_SPACING) / (ITEM_SIZE + ITEM_SPACING))
+	local look = addon:GetSectionLook()
+	local numCols = floor((width - 2 * look.padding + look.item) / (ITEM_SIZE + look.item))
   if numCols == 0 then numCols = 1 end
 	local resized = section:SetSizeInSlots(numCols, ceil(section.count / numCols))
+	section:SetStretch(look.border and max(0, width - section:GetWidth()) or 0)
 	section:Show()
 	if forceLayout or resized or not section:IsShown() then
 		section:FullLayout()
@@ -1217,10 +1218,6 @@ local function GetNextSection(maxWidth, sections)
 	end
 end
 
-local COLUMN_SPACING = ceil((ITEM_SIZE + ITEM_SPACING) / 2)
-local ROW_SPACING = ITEM_SPACING*2
-local SECTION_SPACING = COLUMN_SPACING / 2
-
 ---@return number, number
 function containerProto:LayoutSections(maxHeight, columnWidth, minWidth, sections)
 	if addon.db.profile.gridLayout then
@@ -1228,8 +1225,10 @@ function containerProto:LayoutSections(maxHeight, columnWidth, minWidth, section
 		return 0, 0
 	end
 	self:Debug('LayoutSections', maxHeight, columnWidth, minWidth)
-	local heights, widths, rows = { 0 }, {}, {}
-	local columnPixelWidth = (ITEM_SIZE + ITEM_SPACING) * columnWidth - ITEM_SPACING + SECTION_SPACING
+	local look = addon:GetSectionLook()
+	local COLUMN_SPACING, ROW_SPACING, SECTION_SPACING = look.column, look.row, look.section
+	local heights, widths, rows, lastInRow = { 0 }, {}, {}, {}
+	local columnPixelWidth = (ITEM_SIZE + look.item) * columnWidth - look.item + 2 * look.padding + look.slack
 	local getSection = addon.db.profile.compactLayout and FindFittingSection or GetNextSection
 
 	local numRows, x, y, rowHeight, maxSectionHeight, previous = 0, 0, 0, 0, 0, nil
@@ -1262,6 +1261,8 @@ function containerProto:LayoutSections(maxHeight, columnWidth, minWidth, section
 		if section ~= previous then
 			x = x + section:GetWidth() + SECTION_SPACING
 			widths[numRows] = x - SECTION_SPACING
+			lastInRow[numRows] = section
+			section:SetStretch(0)
 			previous = section
 			maxSectionHeight = max(maxSectionHeight, section:GetHeight())
 			rowHeight = max(rowHeight, section:GetHeight())
@@ -1270,24 +1271,30 @@ function containerProto:LayoutSections(maxHeight, columnWidth, minWidth, section
 
 	local totalHeight = y + rowHeight
 	heights[numRows+1] = totalHeight
-	local numColumns = max(floor(minWidth / (columnPixelWidth - COLUMN_SPACING)), ceil(totalHeight / maxHeight))
+	local numColumns = max(floor(minWidth / (columnPixelWidth - look.narrower)), ceil(totalHeight / maxHeight))
 	local maxColumnHeight = max(ceil(totalHeight / numColumns), maxSectionHeight)
 
 	local content = self.Content
 	local row, x, contentHeight = 1, 0, 0
 	while row <= numRows do
-		local yOffset, section = heights[row], rows[row]
+		local firstRow, yOffset, section = row, heights[row], rows[row]
 		section:SetPoint('TOPLEFT', content, x, 0)
 		local maxY, thisColumnWidth = yOffset + maxColumnHeight + ITEM_SIZE + ROW_SPACING, 0
 		repeat
 			thisColumnWidth = max(thisColumnWidth, widths[row])
 			row = row + 1
 		until row > numRows or heights[row+1] > maxY
+		if look.border then
+			-- Every row reaches the edge of its column, so the borders meet
+			for i = firstRow, row - 1 do
+				lastInRow[i]:SetStretch(thisColumnWidth - widths[i])
+			end
+		end
 		contentHeight = max(contentHeight, heights[row] - yOffset)
 		x = x + thisColumnWidth + COLUMN_SPACING
 	end
 	
-	return x - COLUMN_SPACING, contentHeight - ITEM_SPACING
+	return x - COLUMN_SPACING, contentHeight - ROW_SPACING / 2
 end
 
 function containerProto:FullUpdate()

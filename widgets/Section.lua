@@ -49,10 +49,11 @@ local wipe = _G.wipe
 local BuildSectionKey = addon.BuildSectionKey
 
 local ITEM_SIZE = addon.ITEM_SIZE
-local ITEM_SPACING = addon.ITEM_SPACING
-local SECTION_SPACING = addon.SECTION_SPACING
-local SLOT_OFFSET = ITEM_SIZE + ITEM_SPACING
-local HEADER_SIZE = addon.HEADER_SIZE
+local LOOKS = addon.SECTION_LOOKS
+
+function addon:GetSectionLook()
+	return self.db.profile.sectionBorders and LOOKS.bordered or LOOKS.spaced
+end
 
 --------------------------------------------------------------------------------
 -- Section ordering
@@ -95,9 +96,6 @@ function sectionProto:OnCreate()
 
 	local header = CreateFrame("Button", nil, self)
 	header.section = self
-	header:SetPoint("TOPLEFT", 0, 0)
-	header:SetPoint("TOPRIGHT", SECTION_SPACING - ITEM_SPACING, 0)
-	header:SetHeight(HEADER_SIZE)
 	header:EnableMouse(true)
 	header:SetText("DUMMY")
 	header:GetFontString():SetAllPoints()
@@ -127,6 +125,9 @@ end
 
 function sectionProto:OnAcquire(container, name, category)
 	self:SetParent(container)
+	self.look = addon:GetSectionLook()
+	self.stretch = 0
+	self:UpdateLook()
 	self.name = name
 	self.category = category or name
 	self.key = BuildSectionKey(name, category)
@@ -165,7 +166,7 @@ end
 function sectionProto:UpdateTitle()
 	local header, title = self.Header, self:GetTitle()
 	header:SetText(title)
-	if title ~= self.name and header:GetFontString():GetUnboundedStringWidth() > self:GetWidth() + SECTION_SPACING - ITEM_SPACING then
+	if title ~= self.name and header:GetFontString():GetUnboundedStringWidth() > self:GetWidth() + self.stretch + self.look.headerOverflow - self.look.padding then
 		header:SetText(self.name)
 	end
 end
@@ -350,35 +351,71 @@ function sectionProto:PutButtonAt(button, index)
 	end
 	if self.width == 0 then return end
 	local row, col = floor((index-1) / self.width), (index-1) % self.width
-	button:SetPoint("TOPLEFT", self, "TOPLEFT", col * SLOT_OFFSET, - HEADER_SIZE - row * SLOT_OFFSET)
+	local look = self.look
+	local offset = ITEM_SIZE + look.item
+	button:SetPoint("TOPLEFT", self, "TOPLEFT", look.padding + col * offset, - look.header - row * offset)
+end
+
+local function CreateBorderLine(self, from, to, setSize)
+	local line = self:CreateTexture(nil, "BORDER")
+	line:SetColorTexture(0.6, 0.6, 0.6, 0.7)
+	line:SetPoint(from, self, from)
+	setSize(line, 1, 1) -- never thinner than a pixel, whatever the scale
+	line.to = to
+	return line
+end
+
+-- Header and border, after a change of the look or of the stretch
+function sectionProto:UpdateLook()
+	local look, header = self.look, self.Header
+	header:SetPoint("TOPLEFT", look.padding, 0)
+	header:SetPoint("TOPRIGHT", self.stretch + look.headerOverflow, 0)
+	header:SetHeight(look.header)
+	if look.border and not self.border then
+		self.border = {
+			top = CreateBorderLine(self, "TOPLEFT", "TOPRIGHT", PixelUtil.SetHeight),
+			bottom = CreateBorderLine(self, "BOTTOMLEFT", "BOTTOMRIGHT", PixelUtil.SetHeight),
+			left = CreateBorderLine(self, "TOPLEFT", "BOTTOMLEFT", PixelUtil.SetWidth),
+			right = CreateBorderLine(self, "TOPRIGHT", "BOTTOMRIGHT", PixelUtil.SetWidth),
+		}
+	end
+	if self.border then
+		for side, line in pairs(self.border) do
+			line:SetShown(look.border or false)
+			line:SetPoint(line.to, self, line.to, side == "left" and 0 or self.stretch, 0)
+		end
+		self.border.right:SetPoint("TOPRIGHT", self, "TOPRIGHT", self.stretch, 0)
+	end
+end
+
+-- Extends the title and the border to the right, without making room for more items
+function sectionProto:SetStretch(stretch)
+	if self.stretch == stretch then return end
+	self.stretch = stretch
+	self:UpdateLook()
+	self:UpdateTitle()
 end
 
 function sectionProto:SetSizeInSlots(width, height)
-	if self.width == width and self.height == height then return end
+	local look = addon:GetSectionLook()
+	if self.width == width and self.height == height and self.look == look then return end
+	if self.look ~= look then
+		self.look = look
+		self:UpdateLook()
+	end
 	self.width, self.height, self.total = width, height, width * height
 
 	if width == 0 or height == 0 then
 		self:SetSize(0.5, 0.5)
 	else
 		self:SetSize(
-			SLOT_OFFSET * width - ITEM_SPACING,
-			HEADER_SIZE + SLOT_OFFSET * height - ITEM_SPACING
+			(ITEM_SIZE + look.item) * width - look.item + 2 * look.padding,
+			look.header + (ITEM_SIZE + look.item) * height - look.item + look.padding
 		)
 	end
 	if self.container then self:UpdateTitle() end
 	self:Debug('SetSizeInSlots', width, height, '=>', self:GetSize())
 	return true
-end
-
-function sectionProto:SetHeaderOverflow(overflow)
-	if self.headerOverflow ~= overflow then
-		self.headerOverflow = overflow
-		if overflow then
-			self.Header:SetPoint("TOPRIGHT", SECTION_SPACING, 0)
-		else
-			self.Header:SetPoint("TOPRIGHT", 0, 0)
-		end
-	end
 end
 
 function sectionProto:Layout()

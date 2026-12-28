@@ -456,6 +456,16 @@ local function GetOptions()
 									addon:SendMessage('AdiBags_LayoutChanged')
 								end,
 							},
+							sectionBorders = {
+								name = L['Section borders'],
+								desc = L['When enabled, a thin border separates the sections instead of empty space, which makes the bags smaller.'],
+								type = 'toggle',
+								order = 136,
+								set = function(info, sectionBorders)
+									addon.db.profile.sectionBorders = sectionBorders
+									addon:SendMessage('AdiBags_LayoutChanged')
+								end,
+							},
 							--[[
 							gridLayout = {
 								name = L['(BETA) Grid Layout'],
