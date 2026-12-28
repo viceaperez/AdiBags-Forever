@@ -69,7 +69,7 @@ function proto:SetSetting(info, value, ...)
 	local name, db = info[#info], self:GetDB()
 	if name == "color" then
 		local r, g, b = value, ...
-		if db.r == r or db.g == g or db.b == b then
+		if db.r == r and db.g == g and db.b == b then
 			return
 		end
 		db.r, db.g, db.b = r, g, b

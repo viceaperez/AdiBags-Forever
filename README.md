@@ -23,7 +23,7 @@ AdiBags Forever shows the contents of your bags in a single window and sorts the
 - The upstream "this addon is deprecated" popup is removed.
 - Fixes for known upstream issues (2026-12-02): item links with the new quality color prefix (#1024), caged battle pets (#1025, #1026), Masque skin changes (#1029) and trade goods from expansions missing from the expansion list.
 
-Changes are dated in [CHANGELOG.md](CHANGELOG.md). Modification notice: this repository contains modified versions of the AdiBags source files, changed by DocCr0c from 2026-12-02 on and by Vichaoss from 2026-12-26 on. The commit history shows every change with its author and date.
+Changes are dated in [CHANGELOG.md](CHANGELOG.md). Modification notice: this repository contains modified versions of the AdiBags source files, changed by DocCr0c from 2026-12-02 on and by Vichaoss from 2026-12-26 on. The bag highlight and two theme fixes are based on another GPL-3 port, "AdiBags Forever" (v1.10.29-forever.1) on CurseForge. The commit history shows every change with its author and date.
 
 ## Installation
 

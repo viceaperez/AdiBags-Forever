@@ -18,6 +18,7 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - Trade goods split by profession, and consumables by kind: food, drink, potions, elixirs, bandages and more.
 - Filters for equipment, gear sets, consumables, trade goods, quest items, ammunition, junk and new items. Each can be switched off or given another priority.
 - Thin borders between the sections keep the window small. Prefer empty space? Turn "Section borders" off.
+- Hover over a bag's icon to see which items are in it.
 - Your own sections: drop an item on a section title to keep it there, or on the window title to create a new subcategory for it.
 - Bank tabs: all character bank tabs in one window, with their bag sockets and a button to buy the next tab.
 - Right-click works as in Blizzard's bags: use, sell, or move to and from the bank.
@@ -33,4 +34,4 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - This is not an official AdiBags release. Please report problems here, not to the original project.
 
 ### Credits
-AdiBags was made by **Adirelle** and its contributors. The port to WoW: Forever was started by **DocCr0c**. Free software under the GNU GPL v3 or later.
+AdiBags was made by **Adirelle** and its contributors. The port to WoW: Forever was started by **DocCr0c**. The bag highlight and two theme fixes come from another GPL-3 port, "AdiBags Forever" (v1.10.29-forever.1) on CurseForge. Free software under the GNU GPL v3 or later.

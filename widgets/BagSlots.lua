@@ -309,11 +309,22 @@ function bagButtonProto:OnShow()
 end
 
 function bagButtonProto:OnHide()
+	self:HighlightItems(false)
 	self:UnregisterAllEvents()
 	self:UnregisterAllMessages()
 end
 
+-- Marks what this bag holds. The button sits in the panel, the panel in the window.
+function bagButtonProto:HighlightItems(enable)
+	if self.highlighting or enable then
+		self.highlighting = enable
+		self:GetParent():GetParent():HighlightBag(enable and self.bag or nil)
+	end
+end
+
+-- Runs again and again while the tooltip is up, so moved items keep the right mark
 function bagButtonProto:OnEnter()
+	self:HighlightItems(true)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	if not GameTooltip:SetInventoryItem("player", self.invSlot) then
 		if self.tooltipText then
@@ -327,6 +338,7 @@ function bagButtonProto:OnEnter()
 end
 
 function bagButtonProto:OnLeave()
+	self:HighlightItems(false)
 	if GameTooltip:GetOwner() == self then
 		GameTooltip:Hide()
 	end
@@ -512,6 +524,7 @@ function tabButtonProto:OnShow()
 end
 
 function tabButtonProto:OnEnter()
+	self:HighlightItems(true)
 	GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
 	if not (self.hasItem and GameTooltip:SetBagItem(Enum.BagIndex.Characterbanktab, self.tabIndex)) then
 		GameTooltip:SetText(self.tooltipText)

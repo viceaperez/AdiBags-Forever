@@ -24,6 +24,9 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - An action the game blocks, or never finishes, no longer leaves the bags waiting. AdiBags says in chat what was blocked, why and when, and keeps the last 50 in its saved variables (`/adb log` shows the last 10).
 - Tooltip information: with TipBroker installed, its lines are drawn by LibTipBroker, so they follow the order and style set there. Nothing changes without it.
 - Sections have a thin border instead of empty space around them, so the bags are smaller. "Section borders" in the options goes back to the old look.
+- Hovering over a bag in the bag panel (or a tab in the bank panel) marks its items.
+- A new font color that shared its red, green or blue value with the old one was ignored. Choosing a theme now applies its background color, and its fonts also reach a bank window that was not opened yet.
+- These three come from another GPL-3 port, "AdiBags Forever" on CurseForge (v1.10.29-forever.1).
 - `/adb` is a short form of `/adibags`.
 - Combat: nothing waits for combat to end, and the tests check it: opening, closing, updating, using items and sorting.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).

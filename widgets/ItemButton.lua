@@ -118,6 +118,7 @@ function buttonProto:OnAcquire(container, bag, slot)
 end
 
 function buttonProto:OnRelease()
+	self:SetBagHighlight(false)
 	addon:SendMessage("AdiBags_ReleaseButton", self)
 	self:SetSection(nil)
 	self.container = nil
@@ -386,6 +387,21 @@ function buttonProto:Update()
 		self:UpdateSearch()
 	end
 	addon:SendMessage('AdiBags_UpdateButton', self)
+end
+
+-- Marks the items of the bag whose icon is hovered; its own texture, apart from the quality and new item borders
+function buttonProto:SetBagHighlight(shown)
+	if not self.BagHighlight then
+		if not shown then return end
+		local texture = self:CreateTexture(nil, "OVERLAY", nil, 7)
+		texture:SetAllPoints(self)
+		texture:SetTexture([[Interface\Buttons\UI-ActionButton-Border]])
+		texture:SetTexCoord(14/64, 49/64, 15/64, 50/64)
+		texture:SetVertexColor(1, 0.85, 0.15)
+		texture:SetBlendMode("ADD")
+		self.BagHighlight = texture
+	end
+	self.BagHighlight:SetShown(shown)
 end
 
 function buttonProto:UpdateCount()

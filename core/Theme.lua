@@ -49,12 +49,15 @@ function addon:SetTheme(name)
     addon.db.profile.theme[key].border = skin[key].border
     addon.db.profile.theme[key].insets = skin[key].insets
     addon.db.profile.theme[key].borderWidth = skin[key].borderWidth
+    _G.MergeTable(addon.db.profile.theme[key].color, skin[key].color or {})
     for k, v in pairs(skin[key].bagFont) do
       addon.db.profile.theme[key].bagFont[k] = v
     end
     for k, v in pairs(skin[key].sectionFont) do
       addon.db.profile.theme[key].sectionFont[k] = v
     end
+    self.fonts[key].bagFont:ApplySettings()
+    self.fonts[key].sectionFont:ApplySettings()
   end
   
   self.db.profile.theme.currentTheme = name

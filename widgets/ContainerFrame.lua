@@ -700,6 +700,20 @@ end
 -- Miscellaneous
 --------------------------------------------------------------------------------
 
+-- Marks the items of a bag, nil for none. One button can stand for a stack over several bags.
+function containerProto:HighlightBag(bag)
+	local marked = {}
+	for slotId, button in pairs(self.buttons) do
+		local realButton = button:GetRealButton()
+		if realButton then
+			marked[realButton] = marked[realButton] or (GetBagSlotFromId(slotId) == bag and realButton.hasItem)
+		end
+	end
+	for button, shown in pairs(marked) do
+		button:SetBagHighlight(shown or false)
+	end
+end
+
 function containerProto:UpdateSkin()
 	local backdrop, r, g, b, a = addon:GetContainerSkin(self.name, self.isReagentBank)
 	self:SetBackdrop(backdrop)
