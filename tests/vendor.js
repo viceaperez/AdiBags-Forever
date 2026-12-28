@@ -13,6 +13,7 @@ const BLIZZARD = {
   CONTAINER: PANELS + "Mainline/ContainerFrame.lua",
   BANK_TEMPLATES: PANELS + "Mainline/BankFrameTemplates.lua",
   BANK: PANELS + "Camelot/BankFrame.lua",
+  BACKDROP: UI + "Blizzard_SharedXML/Backdrop.lua",
   BANK_REGISTRATION: PANELS + "BankFrameRegistration.lua",
   INTERACTION: PANELS + "Shared/PlayerInteractionFrameManager.lua",
 };
