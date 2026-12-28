@@ -80,6 +80,7 @@ widgets\AnchorWidget.lua
 
 modules\DataSource.lua
 modules\NewItemTracking.lua
+modules\BindOnEquip.lua
 modules\MoneyFrame.lua
 modules\FilterOverride.lua
 modules\ItemLevel.lua

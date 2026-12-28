@@ -280,7 +280,8 @@ for event in ([[PLAYER_ENTERING_WORLD PLAYER_LEAVING_WORLD BAG_UPDATE BAG_UPDATE
 	EQUIPMENT_SWAP_PENDING EQUIPMENT_SWAP_FINISHED AUCTION_MULTISELL_START AUCTION_MULTISELL_UPDATE AUCTION_MULTISELL_FAILURE
 	BAG_UPDATE_COOLDOWN ITEM_LOCK_CHANGED QUEST_ACCEPTED BAG_NEW_ITEMS_UPDATED PLAYER_EQUIPMENT_CHANGED INVENTORY_SEARCH_UPDATE
 	UNIT_QUEST_LOG_CHANGED EQUIPMENT_SETS_CHANGED PLAYER_MONEY CURRENCY_DISPLAY_UPDATE ADDON_LOADED PLAYER_LOGOUT PLAYER_LOGIN
-	PLAYER_LEVEL_UP CURSOR_CHANGED GET_ITEM_INFO_RECEIVED ADDON_ACTION_BLOCKED ADDON_ACTION_FORBIDDEN]]):gmatch("%S+") do EVENTS[event] = true end
+	PLAYER_LEVEL_UP CURSOR_CHANGED GET_ITEM_INFO_RECEIVED ADDON_ACTION_BLOCKED ADDON_ACTION_FORBIDDEN
+	TRANSMOG_COLLECTION_SOURCE_ADDED TRANSMOG_COLLECTION_SOURCE_REMOVED]]):gmatch("%S+") do EVENTS[event] = true end
 WOW_PROJECT_MAINLINE, WOW_PROJECT_CLASSIC, WOW_PROJECT_BURNING_CRUSADE_CLASSIC, WOW_PROJECT_WRATH_CLASSIC, WOW_PROJECT_CATACLYSM_CLASSIC,
 	WOW_PROJECT_CAMELOT = 1, 2, 5, 11, 14, 18
 WOW_PROJECT_ID = WOW_PROJECT_CAMELOT
@@ -316,20 +317,33 @@ ITEMS = { -- name, quality, class, subclass, stack, equip slot, sell price, subc
 	[1482] = { "Shadowfang", 3, 2, "One-Handed Swords", 1, "INVTYPE_WEAPON", 500 }, [2512] = { "Rough Arrow", 1, 6, "Arrow", 200, "INVTYPE_AMMO", 0 },
 	[4496] = { "Small Brown Pouch", 1, 1, "Bag", 1, "INVTYPE_BAG", 125 }, [5396] = { "Key to Searing Gorge", 1, 13, "Key", 1, "", 0 },
 	[5519] = { "Iron Pike", 1, 12, "Quest", 20, "", 0 }, [7973] = { "Big-mouth Clam", 1, 15, "Junk", 20, "", 0 },
+	-- Bind on equip (the last value)
+	[1121] = { "Feet of the Lynx", 3, 4, "Leather", 1, "INVTYPE_FEET", 900, 2, 2 }, [2244] = { "Krol Blade", 4, 2, "One-Handed Swords", 1, "INVTYPE_WEAPON", 9000, 7, 2 },
+	[12996] = { "Band of Purification", 3, 4, "Miscellaneous", 1, "INVTYPE_FINGER", 700, 0, 2 }, [4500] = { "Traveler's Backpack", 3, 1, "Bag", 1, "INVTYPE_BAG", 8750, 0, 2 },
 }
 local function itemId(x) return tonumber(x) or tonumber(tostring(x):match("item:(%d+)")) end
 local function link(id) return ("|cnIQ%d:|Hitem:%d::::::::60:1484:::::::::|h[%s]|h|r"):format(ITEMS[id][2], id, ITEMS[id][1]) end
 UNKNOWN_ITEMS = {} -- items the client has no data for yet: it answers nil, asks the server and fires GET_ITEM_INFO_RECEIVED
 C_Item = {
 	GetItemInfo = function(x) local id = itemId(x) local i = ITEMS[id] if not i or UNKNOWN_ITEMS[id] then return end
-		return i[1], link(id), i[2], 10, 1, CLASSES[i[3]], i[4], i[5], i[6], 1000 + id, i[7], i[3], i[8] or 0, 0, 0, nil, i[3] == 7 end,
+		return i[1], link(id), i[2], 10, 1, CLASSES[i[3]], i[4], i[5], i[6], 1000 + id, i[7], i[3], i[8] or 0, i[9] or 0, 0, nil, i[3] == 7 end,
 	GetItemClassInfo = function(c) return CLASSES[c] end, GetItemSubClassInfo = function(c, s) return c == 15 and s == 0 and "Junk" or "Subclass" .. c .. "." .. s end,
 	GetItemFamily = function() return 0 end, GetItemQualityColor = function() return 1, 1, 1, "ffffffff" end,
 	GetItemGUID = function(loc) return BAGS[loc.bagID][loc.slotIndex].guid end, DoesItemExist = function(loc) local bag, slot = loc:GetBagAndSlot() return bag ~= nil and BAGS[bag] ~= nil and BAGS[bag][slot] ~= nil end,
 	IsCurioItem = function() return false end, IsCosmeticItem = function() return false end, IsCorruptedItem = function() return false end, IsDecorItem = function() return false end, IsRelicItem = function() return false end, GetItemIcon = function() return 1 end, IsLocked = function() return false end, CanBeRefunded = function() return false end,
+	IsBound = function(loc) return BAGS[loc.bagID][loc.slotIndex].bound or false end,
 	PickupItem = nothing, CanViewItemPowers = function() return false end, GetItemInventoryTypeByID = function() return 0 end,
 }
 Item = { CreateFromBagAndSlot = function() return { GetCurrentItemLevel = function() return 10 end } end }
+
+-- Looks: item ID to look, each look with its sources; a source has the ID of its item here
+LOOKS, COLLECTED = { [1121] = 7, [2244] = 8 }, {}
+local LOOK_SOURCES = { [7] = { 1121, 90001 }, [8] = { 2244 } }
+C_TransmogCollection = {
+	GetItemInfo = function(x) local id = itemId(x) if LOOKS[id] then return LOOKS[id], id end end,
+	GetAllAppearanceSources = function(look) return LOOK_SOURCES[look] end,
+	PlayerHasTransmogItemModifiedAppearance = function(source) return COLLECTED[source] or false end,
+}
 
 -- Bags: BAGS[bag] = { size = n, [slot] = { id =, count =, guid = } }
 BAGS = { [-1] = { size = 4 }, [0] = { size = 16 }, [1] = { size = 6 }, [2] = { size = 0 }, [3] = { size = 0 }, [4] = { size = 0 }, [5] = { size = 0 } }
