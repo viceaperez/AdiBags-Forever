@@ -48,6 +48,7 @@ function addon:SetTheme(name)
     addon.db.profile.theme[key].background = skin[key].background
     addon.db.profile.theme[key].border = skin[key].border
     addon.db.profile.theme[key].insets = skin[key].insets
+    addon.db.profile.theme[key].autofill = skin[key].autofill or false
     addon.db.profile.theme[key].borderWidth = skin[key].borderWidth
     _G.MergeTable(addon.db.profile.theme[key].color, skin[key].color or {})
     for k, v in pairs(skin[key].bagFont) do

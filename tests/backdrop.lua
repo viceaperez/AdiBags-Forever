@@ -7,6 +7,7 @@ NineSliceUtil = { ApplyLayout = function(f, layout)
 	layout.setupPieceVisualsFunction(f, f.Center, { pieceName = "Center" }, layout.Center)
 end }
 assert(loadstring(BLIZZARD.BACKDROP, "@Blizzard/Backdrop.lua"))()
+TEMPLATES.BackdropTemplate = function(f) for k, v in pairs(BackdropTemplateMixin) do f[k] = v end end
 for slot, id in ipairs({ 2589, 118, 1482 }) do put(0, slot, id, 1) end
 
 local ns = LoadAdiBags()
@@ -37,4 +38,22 @@ wipe(media)
 ns:SendMessage("AdiBags_ThemeChanged")
 check("changed to none", frame.backdropInfo and frame.backdropInfo.bgFile, nil)
 noErrors("theme changes")
+
+-- Autofill
+media["fill"], media["edge"] = "fill file", "edge file"
+theme.background, theme.border, theme.insets = "fill", "edge", 5
+ns:NewTheme("plain") ns:SetTheme("plain")
+local function gap(f) return f.backdropInfo.insets.left end
+check("the insets", gap(frame), 5)
+theme.autofill = true
+ns:SendMessage("AdiBags_ConfigChanged", "theme.backpack.autofill")
+check("autofill", gap(frame), 0)
+check("autofill, equipped bags panel", gap(frame.BagSlotPanel), 0)
+check("the insets are kept", theme.insets, 5)
+ns:NewTheme("filled") ns:SetTheme("plain")
+check("a theme without autofill", gap(frame), 5)
+ns:SetTheme("filled")
+check("a theme with autofill", gap(frame), 0)
+check("a theme with autofill, equipped bags panel", gap(frame.BagSlotPanel), 0)
+noErrors("autofill")
 finish("backdrop")

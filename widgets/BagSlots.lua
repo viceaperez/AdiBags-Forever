@@ -628,6 +628,9 @@ end
 local function Panel_UpdateSkin(self)
 	local backdrop, r, g, b, a = addon:GetContainerSkin(self:GetParent().name)
 	self:SetBackdrop(backdrop)
+	if self.backdropInfo then -- see containerProto:UpdateSkin
+		self:ApplyBackdrop()
+	end
 	self:SetBackdropColor(r, g, b, a)
 	local m = max(r, g, b)
 	if m == 0 then
@@ -705,6 +708,7 @@ function addon:CreateBagSlotPanel(container, name, bags, isBank)
 	end
 
 	LibStub('ABEvent-1.0').RegisterMessage(self:GetName(), 'AdiBags_ConfigChanged', Panel_ConfigChanged, self)
+	LibStub('ABEvent-1.0').RegisterMessage(self:GetName(), 'AdiBags_ThemeChanged', Panel_UpdateSkin, self)
 	Panel_UpdateSkin(self)
 
 	return self

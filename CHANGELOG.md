@@ -28,6 +28,7 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - A new font color that shared its red, green or blue value with the old one was ignored. Choosing a theme now applies its background color, and its fonts also reach a bank window that was not opened yet.
 - These three come from another GPL-3 port, "AdiBags Forever" on CurseForge (v1.10.29-forever.1).
 - A theme with neither a background nor a border left the bag window empty, with a Lua error the first time it was opened, and put every item in one unsorted block when it was opened again. The same happened when both came from an addon that is no longer there.
+- "Autofill", next to the background in the options of each bag, stretches the background over the whole window, whatever the insets. Theme changes now also reach the equipped bags panel at once.
 - `/adb` is a short form of `/adibags`.
 - Combat: nothing waits for combat to end, and the tests check it: opening, closing, updating, using items and sorting.
 - Tests that run the addon on Blizzard's own bag and bank code (`npm test`).

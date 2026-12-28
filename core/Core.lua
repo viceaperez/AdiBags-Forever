@@ -580,9 +580,11 @@ function addon:GetContainerSkin(containerName, isReagentBank)
 	backdrop.bgFile = LSM:Fetch(LSM.MediaType.BACKGROUND, skin.background)
 	backdrop.edgeFile = LSM:Fetch(LSM.MediaType.BORDER, skin.border)
 	backdrop.edgeSize = skin.borderWidth
-	backdrop.insets.left = skin.insets
-	backdrop.insets.right = skin.insets
-	backdrop.insets.top = skin.insets
-	backdrop.insets.bottom = skin.insets
+	-- Insets are the gap between the edge of the window and its background
+	local insets = skin.autofill and 0 or skin.insets
+	backdrop.insets.left = insets
+	backdrop.insets.right = insets
+	backdrop.insets.top = insets
+	backdrop.insets.bottom = insets
 	return backdrop, r, g, b, a
 end

@@ -18,6 +18,7 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - Trade goods split by profession, and consumables by kind: food, drink, potions, elixirs, bandages and more.
 - Filters for equipment, gear sets, consumables, trade goods, quest items, ammunition, junk and new items. Each can be switched off or given another priority.
 - Thin borders between the sections keep the window small. Prefer empty space? Turn "Section borders" off.
+- Themes: background, border, colors and fonts for each bag. "Autofill" stretches the background over the whole window.
 - Hover over a bag's icon to see which items are in it.
 - Your own sections: drop an item on a section title to keep it there, or on the window title to create a new subcategory for it.
 - Bank tabs: all character bank tabs in one window, with their bag sockets and a button to buy the next tab.
