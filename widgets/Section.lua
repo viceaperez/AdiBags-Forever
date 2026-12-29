@@ -43,6 +43,7 @@ local strsplit = _G.strsplit
 local tinsert = _G.tinsert
 local tostring = _G.tostring
 local tsort = _G.table.sort
+local unpack = _G.unpack
 local wipe = _G.wipe
 --GLOBALS>
 
@@ -424,6 +425,7 @@ end
 
 local CompareButtons
 local buttonOrder = {}
+local loadingLinks = {}
 function sectionProto:FullLayout()
 	if not self:IsVisible() then
 		return
@@ -435,6 +437,8 @@ function sectionProto:FullLayout()
 		return
 	end
 
+	wipe(buttonOrder) -- an error in an earlier layout may have left buttons behind
+	wipe(loadingLinks)
 	for button in pairs(self.buttons) do
 		button:Show()
 		tinsert(buttonOrder, button)
@@ -490,15 +494,34 @@ local EQUIP_LOCS = {
 	INVTYPE_BAG = 20,
 }
 
+-- GetItemInfo with one answer per item for a whole sort, even if the item's data arrives meanwhile
+local itemInfoCache = {}
+local function GetSortInfo(link)
+	local info = itemInfoCache[link]
+	if not info then
+		if loadingLinks[link] then return end
+		info = { GetItemInfo(link) }
+		if not info[1] then
+			loadingLinks[link] = true
+			return
+		end
+		itemInfoCache[link] = info
+	end
+	return unpack(info, 1, 9)
+end
+
 local sortingFuncs = {
 
 	default = function(linkA, linkB, nameA, nameB)
-		local _, _, qualityA, levelA, _, classA, subclassA, _, equipSlotA = GetItemInfo(linkA)
-		local _, _, qualityB, levelB, _, classB, subclassB, _, equipSlotB = GetItemInfo(linkB)
+		local _, _, qualityA, levelA, _, classA, subclassA, _, equipSlotA = GetSortInfo(linkA)
+		local _, _, qualityB, levelB, _, classB, subclassB, _, equipSlotB = GetSortInfo(linkB)
 		local equipLocA = EQUIP_LOCS[equipSlotA or ""]
 		local equipLocB = EQUIP_LOCS[equipSlotB or ""]
-		if equipLocA and equipLocB and equipLocA ~= equipLocB then
-			return equipLocA < equipLocB
+		if equipLocA ~= equipLocB then
+			if equipLocA and equipLocB then
+				return equipLocA < equipLocB
+			end
+			return equipLocA ~= nil -- equipment first
 		elseif classA ~= classB then
 			return classA < classB
 		elseif subclassA ~= subclassB then
@@ -517,8 +540,8 @@ local sortingFuncs = {
 	end,
 
 	byQualityAndLevel = function(linkA, linkB, nameA, nameB)
-		local _, _, qualityA, levelA = GetItemInfo(linkA)
-		local _, _, qualityB, levelB = GetItemInfo(linkB)
+		local _, _, qualityA, levelA = GetSortInfo(linkA)
+		local _, _, qualityB, levelB = GetSortInfo(linkB)
 		if qualityA ~= qualityB then
 			return qualityA > qualityB
 		elseif levelA ~= levelB then
@@ -535,11 +558,16 @@ local currentSortingFunc = sortingFuncs.default
 local itemCompareCache = setmetatable({}, {
 	__index = function(t, key)
 		local linkA, linkB = strsplit(';', key, 2)
-		local nameA, nameB = GetItemInfo(linkA), GetItemInfo(linkB)
+		local nameA, nameB = GetSortInfo(linkA), GetSortInfo(linkB)
 		if nameA and nameB then
 			local result = currentSortingFunc(linkA, linkB, nameA, nameB)
+			if not result and not currentSortingFunc(linkB, linkA, nameB, nameA) then
+				result = linkA < linkB
+			end
 			t[key] = result
 			return result
+		elseif nameA or nameB then
+			return nameA ~= nil -- items still loading last
 		else
 			return linkA < linkB
 		end

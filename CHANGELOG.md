@@ -18,6 +18,7 @@ Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries un
 - The "Bag Lag Fix" experiment is no longer switched on at random for 1% of players. It is still in the options.
 - Trade goods have a section per profession (Tailoring, Blacksmithing, Cooking...): the one that crafts the item or, when none does, the one with the most recipes for it, from the recipes in the game. Elemental goods, which most professions use, stay together. Can be turned off under Filters, Item category.
 - Items the game had not loaded yet lost their section and quality border, for example at a vendor, and did not get them back. They now keep what was known and update once the game has loaded them.
+- Items loading while a section was being sorted could stop the bags from filling ("invalid order function for sorting"). Each item now counts the same for a whole sort: items still loading go last until their data arrives, equipment goes before other items in a section that mixes them, and ties keep a fixed order. An error in one section no longer leaves its items in the next.
 - Updating AdiBags while the game runs no longer breaks sections when the update adds a file.
 - Consumables have a section per kind: food, drink, potions, elixirs, flasks, scrolls, bandages, weapon buffs (sharpening stones, oils, poisons) and the other groups of the game. Can be turned off under Filters, Item category.
 - Section titles read "Group (Subgroup)", such as "Trade Goods (Tailoring)". A section too narrow for that shows the subgroup; its tooltip has the whole title.
