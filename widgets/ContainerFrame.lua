@@ -1169,6 +1169,13 @@ function containerProto:RedispatchAllItems()
 			self:DispatchItem(slotData, true)
 		end
 	end
+	-- A slot keeps its button here even when it holds another item now: draw it again
+	for _, slots in ipairs({ self.added, self.changed }) do
+		for slotId in pairs(slots) do
+			local button = self.buttons[slotId]
+			if button then button:FullUpdate() end
+		end
+	end
 	self:SendMessage('AdiBags_PostFilter', self)
 
 	self:SendMessage('AdiBags_PostContentUpdate', self, self.added, self.removed, self.changed)
