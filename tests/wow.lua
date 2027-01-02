@@ -101,6 +101,16 @@ local function add(class, methods)
 	end
 end
 blocked = {}
+-- Whether f hangs from the other region, through any of its points
+local function dependsOn(f, other, seen)
+	if f == other then return true end
+	if seen[f] then return false end
+	seen[f] = true
+	for _, p in ipairs(state[f].points) do
+		if type(p[2]) == "table" and state[p[2]] and dependsOn(p[2], other, seen) then return true end
+	end
+	return false
+end
 local function noop(class, names) for name in names:gmatch("%S+") do class[name] = native(nothing) end end
 
 add(Region, {
@@ -117,7 +127,14 @@ add(Region, {
 	SetScale = function(f, x) S(f).scale = x end, GetScale = function(f) return S(f).scale end,
 	GetEffectiveScale = function(f) local x = 1 while f do x = x * S(f).scale f = S(f).parent end return x end,
 	SetAlpha = function(f, a) S(f).alpha = a end, GetAlpha = function(f) return S(f).alpha end,
-	SetPoint = function(f, ...) local s = S(f) s.points[#s.points + 1] = { ... } end,
+	SetPoint = function(f, point, to, ...)
+		local s, i = S(f), 1
+		if type(to) == "table" and state[to] and dependsOn(to, f, {}) then
+			error(("Action[SetPoint] failed because[Cannot anchor to a region dependent on it]: attempted from: %s:SetPoint."):format(tostring(s.name)), 2)
+		end
+		while s.points[i] and s.points[i][1] ~= point do i = i + 1 end -- a point set again replaces the old one
+		s.points[i] = { point, to, ... }
+	end,
 	SetAllPoints = function(f, to) S(f).points = { { "TOPLEFT", to }, { "BOTTOMRIGHT", to } } end,
 	ClearAllPoints = function(f) S(f).points = {} end,
 	GetPoint = function(f) return unpack(S(f).points[1] or {}) end, GetNumPoints = function(f) return #S(f).points end,

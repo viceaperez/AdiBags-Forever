@@ -1255,6 +1255,11 @@ function containerProto:LayoutSections(maxHeight, columnWidth, minWidth, section
 	local columnPixelWidth = (ITEM_SIZE + look.item) * columnWidth - look.item + 2 * look.padding + look.slack
 	local getSection = addon.db.profile.compactLayout and FindFittingSection or GetNextSection
 
+	-- Forget the last layout first: a section still hanging from one that now comes after it would make a loop, which the game refuses
+	for _, section in ipairs(sections) do
+		section:ClearAllPoints()
+	end
+
 	local numRows, x, y, rowHeight, maxSectionHeight, previous = 0, 0, 0, 0, 0, nil
 	while next(sections) do
 		local section
