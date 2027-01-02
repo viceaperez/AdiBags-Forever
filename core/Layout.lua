@@ -26,10 +26,7 @@ local L = addon.L
 
 --<GLOBALS
 local _G = _G
-local pairs = _G.pairs
-local type = _G.type
 local UIParent = _G.UIParent
-local wipe = _G.wipe
 --GLOBALS>
 
 function addon:CreateBagAnchor()
@@ -43,7 +40,7 @@ function addon:CreateBagAnchor()
 	anchor:EnableMouse(true)
 	anchor:SetClampedToScreen(true)
 	anchor:SetMovable(true)
-	anchor.OnMovingStopped = function() addon:LayoutBags() end
+	anchor.OnMoved = function() addon:LayoutBags() end
 	anchor:SetScript('OnMouseDown', anchor.StartMoving)
 	anchor:SetScript('OnMouseUp', anchor.StopMoving)
 	anchor:Hide()
@@ -103,6 +100,7 @@ local function ManualBagLayout(self)
 end
 
 function addon:LayoutBags()
+	self.Placement:Update()
 	local scale = self.db.profile.scale
 	for index, bag in self:IterateBags() do
 		if bag:HasFrame() then
@@ -132,22 +130,8 @@ function addon:UpdatePositionMode()
 	self:LayoutBags()
 end
 
-local function copytable(dst, src)
-	wipe(dst)
-	for k, v in pairs(src) do
-		if type(v) == "table" then
-			if type(dst[k]) ~= "table" then
-				dst[k] = {}
-			end
-			copytable(dst[k], v)
-		else
-			dst[k] = v
-		end
-	end
-end
-
 function addon:ResetBagPositions()
 	self.db.profile.scale = self.DEFAULT_SETTINGS.profile.scale
-	copytable(self.db.profile.positions, self.DEFAULT_SETTINGS.profile.positions)
+	self.Placement:Reset()
 	self:LayoutBags()
 end

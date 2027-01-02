@@ -4,6 +4,7 @@ const { execFileSync } = require("child_process"), fs = require("fs"), path = re
 const UI = "Gethe/wow-ui-source/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns/"; // WoW Forever 1.60.1 (71619)
 const ACE = "WoWUIDev/Ace3/10daff5768c546e95b19fbfad8e966ce02fd96b2/";
 const LDB = "tekkub/libdatabroker-1-1/1a63ede0248c11aa1ee415187c1f9c9489ce3e02/";
+const FBL = "viceaperez/LibFrameBroker/a6381fe3fcd88a581ab7408b43c09320e0cbc862/LibFrameBroker-1.0/"; // 0.4
 const PANELS = UI + "Blizzard_UIPanels_Game/";
 const BLIZZARD = {
   MIXIN: UI + "Blizzard_SharedXMLBase/Mixin.lua",
@@ -23,6 +24,8 @@ const LIBS = [
   ...["AceAddon-3.0", "AceDB-3.0", "AceHook-3.0", "AceConsole-3.0"].map((n) => `${ACE}${n}/${n}.lua`),
   LDB + "LibDataBroker-1.1.lua",
 ];
+// As another addon brings it (AdiBags doesn't ship it)
+const BROKER = [LIBS[0], ...["LibFrameBroker-1.0", "Drag", "Anchor", "Notify", "Window"].map((n) => `${FBL}${n}.lua`)];
 const CONFIG_LIBS = [
   ACE + "AceDBOptions-3.0/AceDBOptions-3.0.lua",
   ACE + "AceConfig-3.0/AceConfigRegistry-3.0/AceConfigRegistry-3.0.lua",
@@ -41,5 +44,5 @@ function get(url) {
 }
 module.exports = () => ({
   BLIZZARD: Object.fromEntries(Object.entries(BLIZZARD).map(([key, url]) => [key, get(url).src])),
-  LIBS: LIBS.map(get), CONFIG_LIBS: CONFIG_LIBS.map(get),
+  LIBS: LIBS.map(get), CONFIG_LIBS: CONFIG_LIBS.map(get), BROKER: BROKER.map(get),
 });

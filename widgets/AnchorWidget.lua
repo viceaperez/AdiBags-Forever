@@ -104,22 +104,11 @@ function anchorProto:GetPosition()
 end
 
 function anchorProto:ApplySettings()
-	local db = addon.db.profile.positions[self.name]
-	if db then
-		local target = self.target
-		local scale = target:GetScale()
-		target:ClearAllPoints()
-		target:SetPoint(db.point, db.xOffset / scale, db.yOffset / scale)
-	end
-end
-
-function anchorProto:SaveSettings()
-	local db = addon.db.profile.positions[self.name]
-	db.point, db.xOffset, db.yOffset = self:GetPosition()
+	addon.Placement:Apply(self)
 end
 
 function anchorProto:StartMoving(button)
-	if self.moving or button ~= "LeftButton" then return end
+	if self.moving or button ~= "LeftButton" or addon.Placement:IsLocked(self) then return end
 	self.moving = true
 	local target = self.target
 	if not target:IsMovable() then
@@ -153,10 +142,7 @@ function anchorProto:StopMoving()
 	else
 		target:StopMovingOrSizing()
 	end
-	self:SaveSettings()
-	if self.OnMovingStopped then
-		self:OnMovingStopped()
-	end
+	addon.Placement:Moved(self)
 end
 
 --------------------------------------------------------------------------------

@@ -64,6 +64,7 @@ core\Core.lua
 core\Hooks.lua
 core\Bags.lua
 core\Filters.lua
+core\Placement.lua
 core\Layout.lua
 core\OO.lua
 

@@ -8,6 +8,7 @@ Dates are in ISO format.
 
 Changes by Vichaoss from 2026-12-26 on, on top of DocCr0c's port (the entries under "The port").
 
+- With an addon that brings LibFrameBroker (0.4 or later), such as FrameBroker, the library places the bag and bank windows: they can be arranged with the windows of other addons, and other addons can hang frames from them. Spots stay in AdiBags' own settings; without the library nothing changes.
 - Gear that is not soulbound yet has its own section, "BoE", and gear whose look is missing from your Collections another, "BoE, new look". The same look from another item counts as collected. Both follow at once when an item becomes soulbound or a look is collected. Can be turned off under Filters, Gear that is not soulbound. The idea comes from another GPL-3 port, "AdiBagsForever" by Blackiron (v0.1.10); the code is new.
 - Bank: AdiBags no longer replaces the methods of Blizzard's bank window. They ran as addon code inside Blizzard's window manager, which can get later windows or clicks blocked.
 - Emptying a bag (right-click its icon) no longer swaps its items for different ones in the other bags.
