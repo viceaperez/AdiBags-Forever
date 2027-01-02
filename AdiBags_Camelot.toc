@@ -86,6 +86,7 @@ modules\MoneyFrame.lua
 modules\FilterOverride.lua
 modules\ItemLevel.lua
 modules\Junk.lua
+modules\Scrap.lua
 modules\CurrencyFrame.lua
 modules\TooltipInfo.lua
 modules\SectionVisibilityDropdown.lua

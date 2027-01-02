@@ -18,6 +18,7 @@ Your backpack and bags in **one window**, with the items sorted into sections: c
 - Trade goods split by profession, and consumables by kind: food, drink, potions, elixirs, bandages and more.
 - Gear you can still sell or trade has its own section, and gear whose look is missing from your Collections another.
 - Filters for equipment, gear sets, consumables, trade goods, quest items, ammunition, junk and new items. Each can be switched off or given another priority.
+- **Scrap integration**: with the addon Scrap installed, everything it sells as junk shows in the junk section. Can be switched off.
 - Thin borders between the sections keep the window small. Prefer empty space? Turn "Section borders" off.
 - Themes: background, border, colors and fonts for each bag. "Autofill" stretches the background over the whole window.
 - Hover over a bag's icon to see which items are in it.
